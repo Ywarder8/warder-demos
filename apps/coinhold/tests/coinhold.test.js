@@ -98,7 +98,7 @@ const check = (ok, name, detail = '') => { if (ok) { passed++; console.log('  ok
   await p.fill('#restoretext', '{"__proto__":{"polluted":1},"txns":[{"id":"zz","date":"2026-11-02","desc":"<script>window.__pwned=2</script>","amount":-5,"cat":"fun"},{"date":"x","cat":"constructor"}],"debts":[{"name":"\\"><svg onload=window.__pwned=3>","balance":1e99,"apr":-5,"min":5}],"xp":"lots","budgets":{"home":"abc"}}');
   await p.click('#restorego'); await p.waitForTimeout(200);
   for (const v of ['kingdom', 'realm', 'money-map', 'quests', 'advisor', 'ledger']) { await go(p, v); await p.mouse.move(700, 450); }
-  await go(p, 'kingdom'); await p.hover('.dragon-g').catch(() => {});
+  await go(p, 'kingdom'); await p.hover('.sdragon').catch(() => {});
   check(await p.evaluate(() => !window.__pwned), 'no injected script ran (XSS payloads stay text)');
   check(await p.evaluate(() => ({}).polluted === undefined), 'restoring a backup cannot pollute Object.prototype');
   const restored = await p.evaluate(() => JSON.parse(localStorage.getItem('coinhold.v1')));

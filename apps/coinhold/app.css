@@ -1,41 +1,53 @@
-@font-face { font-family: "Cinzel"; font-weight: 400 900; font-display: swap; src: url(fonts/cinzel-latin.woff2) format("woff2"); }
-@font-face { font-family: "DM Sans"; font-weight: 100 1000; font-display: swap; src: url(fonts/dmsans-latin.woff2) format("woff2"); }
+@font-face { font-family: "Grenze Gotisch"; font-weight: 100 900; font-display: swap; src: url(fonts/grenzegotisch-latin.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2"); }
 /* Base reset (the page is standalone, so it carries its own). */
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 html, body { margin: 0; }
 img { max-width: 100%; }
-/* Layout: a single-column command keep. Rank header, then a tab bar; the Kingdom view opens with the live castle scene as its hero,
-   other views are stacks of panels on a two-column grid that folds to one column on phones. */
+/* Design system: Coinhold design kit v1 (Claude Design). HUD header, cards on a soft lilac ground, royal + gold accents.
+   Chart series colours (--s1..--s8) stay on the validated colour-blind-safe palette. */
 :root {
-  --bg: #eceff5; --surface: #fbfbfd; --surface2: #f2f4f9; --ink: #161a26; --ink2: #464c63; --muted: #5a5f78;
-  --line: #dde1ea; --base: #c3c7d4; --ring: rgba(22,26,38,.10);
-  --gold: #8f6200; --gold-fill: #f2b632; --royal: #3d3a8f; --royal-ink: #ffffff; --royal-soft: #e3e2f5;
-  --good: #0b6f0b; --good-fill: #0ca30c; --warn: #fab219; --serious: #ec835a; --crit: #c23434; --crit-fill: #d03b3b;
-  --hud1: #2b2873; --hud2: #4a3fb0; --royal-deep: #26236a; --gold-deep: #b8830c; --glow-bg: #dcdcf4; --star: 0; --cloud: #ffffff; --wood: #8a5a32; --leaf: #2f9e44; --path: #d9c9a3; --sky1: #9dbbe6; --sky2: #e7eef9; --hill1: #8dbb95; --hill2: #6a9c78; --stone: #c4c7d4; --stone2: #9a9eb1; --roof: #3d3a8f; --win: #f2b632;
+  --bg: #F1F0F6; --surface: #FFFFFF; --surface2: #F6F5FA; --track: #E6E3EF; --ink: #1A1726; --ink2: #4A4560; --muted: #625C78;
+  --line: #E1DEEA; --base: #C6C1D6; --input-line: #8C869E; --ring: rgba(26,18,64,.10);
+  --gold: #855600; --gold-fill: #EDB035; --gold-deep: #D3961C; --gold-soft: #FCF1D8; --on-gold: #2A1A00;
+  --royal: #4A2C9B; --royal-ink: #FFFFFF; --royal-text: #4A2C9B; --royal-soft: #ECE7FA; --royal-deep: #36207A;
+  --good: #1B7444; --good-bg: #E1F3E8; --good-fill: #1B9A55; --warn: #F2A93B; --warn-text: #94510A; --warn-bg: #FCEDD6; --serious: #C8530A;
+  --crit: #B42318; --crit-fill: #D23B30; --over-bg: #FDE6E3;
+  --hp-violet: #6C58CF; --hp-orange: #B9620F; --hp-red: #D23B30;
+  --hud1: #211845; --hud2: #2E2360; --on-hud-2: #C9C0EC; --glow-bg: #E3DEF3;
+  --e1: 0 1px 2px rgba(26,18,64,.06), 0 1px 1px rgba(26,18,64,.04); --e2: 0 8px 20px rgba(26,18,64,.10), 0 2px 4px rgba(26,18,64,.06); --e3: 0 24px 56px rgba(16,10,44,.28), 0 4px 12px rgba(16,10,44,.14);
+  --wood: #8a5a32; --leaf: #3F8F3A; --stone: #CFCBDB; --stone2: #A9A4BC; --win: #F2BC45; --hill1: #9BC48A; --hill2: #6FA163; --sky1: #BFD3F2;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
-  --f-display: "Cinzel", "Trajan Pro", Georgia, serif;
-  --f-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Grenze Gotisch", Georgia, serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --hud1: #1b1a48; --hud2: #322c80; --royal-deep: #4b47b8; --glow-bg: #1d1f48; --star: 1;
-  --cloud: #3a4475; --wood: #6b4528; --leaf: #1f7a33; --path: #4a4636;
-  --bg: #10131d; --surface: #191d2b; --surface2: #20253600; --surface2: #202536; --ink: #eceef5; --ink2: #b9bed1; --muted: #8e93a9;
-  --line: #2b3044; --base: #3a4058; --ring: rgba(255,255,255,.10);
-  --gold: #f2b632; --gold-fill: #f2b632; --royal: #8f8cf0; --royal-ink: #10131d; --royal-soft: #2a2b55;
-  --good: #3cc13c; --good-fill: #0ca30c; --crit: #ef6b6b; --crit-fill: #d03b3b;
-  --sky1: #141a33; --sky2: #2b3566; --hill1: #1f3a2e; --hill2: #173024; --stone: #5a6078; --stone2: #444a61; --roof: #6a66d8; --win: #f2b632;
+  --bg: #0F0D17; --surface: #1A1726; --surface2: #221E31; --track: #2C2740; --ink: #F3F0FB; --ink2: #C2BBD8; --muted: #9F98B8;
+  --line: #2D2840; --base: #443D5E; --input-line: #7A7398; --ring: rgba(255,255,255,.10);
+  --gold: #F4C866; --gold-fill: #F2BC45; --gold-deep: #D9A12B; --gold-soft: #3A2D12;
+  --royal: #A78DFF; --royal-ink: #150B36; --royal-text: #BBA7FF; --royal-soft: #2A2247; --royal-deep: #8E70F2;
+  --good: #5BD594; --good-bg: #12301F; --warn-text: #F5AB45; --warn-bg: #36250E; --crit: #FF8075; --crit-fill: #E5483C; --over-bg: #3C1714;
+  --hp-violet: #9A87F2; --hp-orange: #F09A45; --hp-red: #FF6A5C;
+  --hud1: #17112E; --hud2: #251C48; --glow-bg: #1C1636;
+  --e1: 0 1px 2px rgba(0,0,0,.4); --e2: 0 10px 24px rgba(0,0,0,.45); --e3: 0 28px 64px rgba(0,0,0,.6);
+  --stone: #4A4560; --stone2: #3A3550; --hill1: #2C4A2A; --hill2: #213A20; --sky1: #262048;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
-  --hud1: #1b1a48; --hud2: #322c80; --royal-deep: #4b47b8; --glow-bg: #1d1f48; --star: 1;
-  --cloud: #3a4475; --wood: #6b4528; --leaf: #1f7a33; --path: #4a4636;
-  --bg: #10131d; --surface: #191d2b; --surface2: #202536; --ink: #eceef5; --ink2: #b9bed1; --muted: #8e93a9;
-  --line: #2b3044; --base: #3a4058; --ring: rgba(255,255,255,.10);
-  --gold: #f2b632; --gold-fill: #f2b632; --royal: #8f8cf0; --royal-ink: #10131d; --royal-soft: #2a2b55;
-  --good: #3cc13c; --good-fill: #0ca30c; --crit: #ef6b6b; --crit-fill: #d03b3b;
-  --sky1: #141a33; --sky2: #2b3566; --hill1: #1f3a2e; --hill2: #173024; --stone: #5a6078; --stone2: #444a61; --roof: #6a66d8; --win: #f2b632;
+  --bg: #0F0D17; --surface: #1A1726; --surface2: #221E31; --track: #2C2740; --ink: #F3F0FB; --ink2: #C2BBD8; --muted: #9F98B8;
+  --line: #2D2840; --base: #443D5E; --input-line: #7A7398; --ring: rgba(255,255,255,.10);
+  --gold: #F4C866; --gold-fill: #F2BC45; --gold-deep: #D9A12B; --gold-soft: #3A2D12;
+  --royal: #A78DFF; --royal-ink: #150B36; --royal-text: #BBA7FF; --royal-soft: #2A2247; --royal-deep: #8E70F2;
+  --good: #5BD594; --good-bg: #12301F; --warn-text: #F5AB45; --warn-bg: #36250E; --crit: #FF8075; --crit-fill: #E5483C; --over-bg: #3C1714;
+  --hp-violet: #9A87F2; --hp-orange: #F09A45; --hp-red: #FF6A5C;
+  --hud1: #17112E; --hud2: #251C48; --glow-bg: #1C1636;
+  --e1: 0 1px 2px rgba(0,0,0,.4); --e2: 0 10px 24px rgba(0,0,0,.45); --e3: 0 28px 64px rgba(0,0,0,.6);
+  --stone: #4A4560; --stone2: #3A3550; --hill1: #2C4A2A; --hill2: #213A20; --sky1: #262048;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
   color-scheme: dark; }
+.night-art { display: none !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .night-art { display: block !important; } :root:not([data-theme="light"]) .day-art { display: none !important; } }
+:root[data-theme="dark"] .night-art { display: block !important; } :root[data-theme="dark"] .day-art { display: none !important; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -43,15 +55,16 @@ body { background: radial-gradient(1100px 420px at 50% -160px, var(--glow-bg), t
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px;
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
 .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: .02em; }
-h2 { font-size: 1.25rem; }
-h3 { font-size: 1.02rem; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1, h2 { font-family: var(--f-display); font-weight: 700; letter-spacing: .01em; }
+h2 { font-size: 1.6rem; line-height: 1.05; }
+h3 { font-family: var(--f-body); font-size: 1rem; font-weight: 700; }
 p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--royal); outline-offset: 2px; border-radius: 6px; }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
-.label { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-weight: 700; }
+.label { font-size: .75rem; letter-spacing: .02em; color: var(--muted); font-weight: 600; }
 
 /* header */
 header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 16px; padding: 14px 18px; border-radius: 18px; color: #fff;
@@ -319,3 +332,81 @@ footer { color: var(--muted); font-size: .8rem; text-align: center; padding-top:
 @media (max-width: 560px) { .install .os { grid-template-columns: minmax(0, 1fr); } }
 .install .os > div { background: var(--surface2); border-radius: 12px; padding: 12px; }
 @media (display-mode: standalone) { body { -webkit-user-select: none; user-select: none; } input, textarea, td, .v { -webkit-user-select: text; user-select: text; } }
+
+/* ===== Design kit layer (overrides the prototype styles above) ===== */
+body { background: var(--bg); font-size: 15px; line-height: 1.45; }
+.panel { border-radius: 16px; box-shadow: var(--e1); border: 1px solid var(--line); background: var(--surface); }
+.stat, .headline { box-shadow: var(--e1); border: 1px solid var(--line); border-radius: 16px; }
+.stat .v { font-size: 1.6rem; font-weight: 800; letter-spacing: -.015em; }
+.stat .ico, .headline .ic { background: var(--gold-soft); color: var(--gold); }
+.headline { font-size: 1.05rem; font-weight: 500; }
+.headline b { font-weight: 800; }
+.dragon, .quest, .holding, .move, .compare > div, .trophy { background: var(--surface2); border: 1px solid var(--line); border-radius: 14px; }
+/* HUD header: solid night-purple band, Grenze Gotisch brand and rank */
+header.top { background: var(--hud1); box-shadow: var(--e2); border-radius: 18px; }
+header.top .chip { background: var(--hud2); box-shadow: none; font-weight: 700; min-height: 36px; padding: 0 12px; }
+.brand h1 { font-size: 2rem; line-height: 1; text-shadow: none; }
+.rankline b { font-family: var(--f-display); font-size: 1.35rem; font-weight: 700; color: #fff; }
+.rankline { color: var(--on-hud-2, #C9C0EC); align-items: baseline; }
+.xpbar { height: 8px; }
+.xpbar i { background: var(--gold-fill); box-shadow: none; }
+/* buttons per kit: solid, with a 3px press */
+.btn { font-weight: 700; border-radius: 12px; }
+.btn.primary { background: var(--royal); color: var(--royal-ink); box-shadow: 0 3px 0 var(--royal-deep); }
+.btn.primary:active:not(:disabled) { background: var(--royal-deep); transform: translateY(3px); box-shadow: none; }
+.btn.gold { background: var(--gold-fill); color: #2A1A00; box-shadow: 0 3px 0 var(--gold-deep), inset 0 1px 0 rgba(255,255,255,.5); }
+.btn.gold:active:not(:disabled) { background: var(--gold-deep); transform: translateY(3px); box-shadow: inset 0 2px 3px rgba(0,0,0,.18); }
+.btn:not(.primary):not(.gold) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--input-line); }
+header.top .btn:not(.primary):not(.gold) { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); color: #fff; }
+.btn.danger { color: var(--crit); }
+/* tabs per kit: quiet bar, active tab gets a royal-soft pill behind its icon */
+nav.tabs { background: var(--surface); box-shadow: var(--e1); border: 1px solid var(--line); border-radius: 16px; padding: 6px; }
+nav.tabs a { color: var(--muted); font-weight: 600; border-radius: 12px; }
+nav.tabs a svg { width: 46px; height: 30px; padding: 4px 12px; border-radius: 999px; box-sizing: border-box; }
+nav.tabs a:hover { background: transparent; color: var(--ink); }
+nav.tabs a[aria-current="page"] { background: transparent; color: var(--royal-text); }
+nav.tabs a[aria-current="page"] svg { background: var(--royal-soft); }
+/* phones: bottom tab bar, like a native app */
+@media (max-width: 720px) {
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  nav.tabs { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; border-radius: 0; border: 0; border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(26,18,64,.08);
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; padding: 6px max(4px, env(safe-area-inset-left, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-right, 0px)); }
+  nav.tabs a { min-height: 54px; padding: 2px 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  nav.tabs a svg { margin-bottom: 2px; }
+  header.top { margin-top: 12px; }
+}
+/* kingdom scene built from the kit art */
+.scene { background: var(--surface2); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--e1); }
+.scene .backdrop { display: block; width: 100%; height: auto; }
+.scene .layer { position: absolute; inset: 0; }
+.scene .sdragon { position: absolute; cursor: pointer; transform: translate(-50%, -50%); width: var(--w); }
+.scene .sdragon img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(0,0,0,.18)); }
+@media (prefers-reduced-motion: no-preference) { .scene .sdragon > img { animation: bob 3.2s ease-in-out infinite; animation-delay: var(--d); } }
+.scene .hpmini { height: 7px; border-radius: 99px; background: rgba(255,255,255,.9); margin: 0 18%; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.scene .hpmini i { display: block; height: 100%; background: var(--hp-red); }
+.scene .tree { position: absolute; width: 9%; bottom: 8%; transform: translateX(-50%); }
+.scene .tree img { width: 100%; display: block; }
+.scene .orchard-label { position: absolute; bottom: 3%; font-size: .78rem; font-weight: 700; color: #1A1726; background: rgba(255,255,255,.85); padding: 2px 8px; border-radius: 99px; transform: translateX(-50%); white-space: nowrap; }
+.scene .cap span { background: rgba(18,12,40,.82); color: #fff; box-shadow: none; font-weight: 600; }
+.scene .cap span a { color: #F2BC45; }
+.ribbon { font-family: var(--f-display); font-size: 1.05rem; }
+@media (max-width: 560px) { .scene .orchard-label, .ribbon { font-size: .7rem; } .scene .cap span { font-size: .7rem; } }
+.portrait-img { width: 104px; height: 72px; object-fit: contain; flex: none; margin: -8px -6px -4px 0; }
+.dragon.hit .portrait-img, .sdragon.hit img { animation: shake .35s ease; }
+@keyframes shake { 20% { transform: translateX(-5px) } 50% { transform: translateX(5px) } 80% { transform: translateX(-2px) } }
+.holding .bld-img { display: block; width: 100%; height: 132px; object-fit: contain; background: linear-gradient(180deg, color-mix(in srgb, var(--sky1) 70%, var(--surface2)), var(--surface2)); border-radius: 10px; padding: 8px 0 2px; }
+.holding .bld-img.unbuilt { filter: grayscale(1); opacity: .4; }
+.holding .stars { display: flex; gap: 2px; color: var(--base); font-size: 15px; line-height: 1; }
+.holding .stars b { color: var(--gold-fill); }
+.levelup .keep { width: 150px; height: 180px; display: block; margin: 0 auto; object-fit: contain; }
+@media (max-width: 720px) {
+  header.top { padding: 12px 14px; gap: 10px 12px; }
+  .brand h1 { font-size: 1.6rem; }
+  .brand .crest { width: 34px; height: 34px; }
+  .rank { gap: 8px 8px; }
+  .rankbox { min-width: 0; flex: 1 1 calc(100% - 60px); }
+  .lvl-badge { width: 40px; height: 45px; }
+  header.top .chip { min-height: 34px; padding: 0 10px; font-size: .8rem; }
+  #checkin { margin-left: auto; min-height: 38px; padding: 8px 14px; }
+  #checkin .long { display: none; }
+}

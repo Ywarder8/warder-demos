@@ -38,7 +38,9 @@ apps/coinhold/
   manifest.webmanifest  App name, icons, colours and shortcuts for installing
   sw.js               Service worker: offline support and instant loading
   icons/              App icon (SVG source + PNG sizes, maskable, Apple touch icon)
-  fonts/              Cinzel and DM Sans, self-hosted (SIL Open Font License)
+  art/                Illustration set from the Claude Design kit: castle stages (day/night), dragons
+                      (idle/hit/defeated), buildings at 4 levels, keep stages, scenery, app icon
+  fonts/              Grenze Gotisch and Inter, self-hosted (SIL Open Font License)
   DESIGN_BRIEF.md     Prompt for Claude Design to redo the UI and art
   _headers            Security headers for Cloudflare Pages / Netlify
   SECURITY.md         Threat model and the controls that answer it
@@ -80,7 +82,7 @@ tap-target sizes; speed budgets (tap < 100ms, view switch < 150ms, 3,000-row CSV
 
 ## Roadmap to a product
 
-1. **Art**: replace the hand-drawn SVG with a commissioned illustration set (see below).
+1. **Art**: done with the Claude Design kit (`art/`). Before launch, confirm you hold the rights to sell it, or have an illustrator redraw from it.
 2. **Accounts and sync**: optional sign-in with end-to-end encrypted sync so data moves between devices.
 3. **Bank connection**: an aggregator (Plaid, MX, Teller) behind a small server; CSV stays as the free tier.
 4. **Mobile**: installable PWA (done), then App Store and Google Play via Capacitor.

@@ -358,6 +358,7 @@ function attack(debtId, amount, kind, el) {
   addTxn({ date: todayStr(), desc: (kind === 'min' ? 'Payment: ' : 'Extra payment: ') + d.name, amount: -amount, cat: 'debt', extra: kind !== 'min' }, true);
   if (kind !== 'min') S.extraPaid += amount;
   const card = el && el.closest('.dragon');
+  document.querySelectorAll(`#dragon-${d.id} .portrait-img, [data-dragon="${d.id}"] > img`).forEach(im => { im.src = dragonImg(d, 'hit'); im.parentElement.classList.add('hit'); });
   if (card) { const f = document.createElement('div'); f.className = 'dmg'; f.textContent = '−' + money(principal); card.appendChild(f); setTimeout(() => f.remove(), 1200); }
   gainXP(kind === 'min' ? 10 : amount / 10, kind === 'min' ? `for paying ${d.name} on time` : `for striking ${d.name}`, el);
   if (d.balance <= 0) setTimeout(() => modal(`<div class="levelup"><div class="label">Dragon slain</div><div class="big">${esc(d.name)} is defeated</div><p>That ${d.apr}% fire is out for good. Its old ${money(d.min)} minimum is now free to attack the next dragon.</p></div><div class="btns"><button class="btn primary" data-close>Onward</button></div>`), 700);
@@ -437,7 +438,8 @@ function confirmBox(title, body, okLabel, fn) {
 }
 function showLevelUp(info) {
   const rays = Array.from({ length: 12 }, (_, k) => `<path d="M80 80 L${80 + 80 * Math.cos(k * Math.PI / 6 - .12)} ${80 + 80 * Math.sin(k * Math.PI / 6 - .12)} L${80 + 80 * Math.cos(k * Math.PI / 6 + .12)} ${80 + 80 * Math.sin(k * Math.PI / 6 + .12)}Z"/>`).join('');
-  modal(`<div class="levelup"><svg class="burst" viewBox="0 0 160 160" aria-hidden="true"><g class="rays" fill="var(--gold-fill)" opacity=".35">${rays}</g>
+  const keepStage = info.lvl >= 8 ? 4 : info.lvl >= 5 ? 3 : info.lvl >= 3 ? 2 : 1;
+  modal(`<div class="levelup"><img class="keep" src="${art('keep-stage-' + keepStage)}" alt="Your keep at stage ${keepStage}"><svg hidden class="burst" viewBox="0 0 160 160" aria-hidden="true"><g class="rays" fill="var(--gold-fill)" opacity=".35">${rays}</g>
     <path d="M80 30 L112 42 V70 C112 94 96 110 80 118 C64 110 48 94 48 70 V42 Z" fill="var(--royal)" stroke="var(--gold-fill)" stroke-width="4"/><text x="80" y="88" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="34" fill="#ffd668">${info.lvl}</text></svg>
     <div class="label">Level ${info.lvl}</div><div class="big">You are now a ${info.title}</div>
     <p>${info.lvl >= 5 ? 'Your keep gains a new tower.' : 'Your kingdom grows.'} ${info.max ? 'You reached the highest rank in the land.' : `${info.need} XP to the next rank.`}</p></div>
@@ -464,120 +466,31 @@ function renderHeader() {
     <span class="chip" title="Weekly check-in streak">${ICON.flame}${S.streak.count} wk streak</span>
     <span class="chip" title="Streak shields protect one missed week">${ICON.shield}${S.streak.shields}</span>
     ${installPrompt && !isStandalone() ? '<button class="btn sm" id="installbtn2">Install app</button>' : ''}
-    <button class="btn ${done ? '' : 'gold'}" id="checkin" ${done ? 'disabled' : ''}>${done ? 'Checked in this week' : 'Weekly check-in'}</button>`;
+    <button class="btn ${done ? '' : 'gold'}" id="checkin" ${done ? 'disabled' : ''}>${done ? 'Checked in<span class="long"> this week</span>' : '<span class="long">Weekly </span>Check-in'}</button>`;
   $('#banner').innerHTML = (S.sample ? `<div class="banner"><span><b>Example kingdom.</b> These are sample numbers so you can see how it plays. Start fresh to build yours.</span><span class="btns"><button class="btn sm primary" id="fresh">Start my own kingdom</button></span></div>` : '')
     + (!storageOK ? `<div class="banner" style="margin-top:8px"><span>This browser is blocking storage, so progress will reset when you close the page. Use Ledger → Backup to keep a copy.</span></div>` : '');
 }
 
 /* ---------- kingdom view ---------- */
-const DRAGON_HUES = { hot: ['#e0523f', '#8e2318', '#f6b39f'], warm: ['#ee8a3c', '#9a4a12', '#fbd0a6'], cool: ['#7f72e6', '#3c3194', '#cdc7fa'] };
-function dragonSVG(d, i, x, y, sc) {
-  const hp = Math.max(0, Math.min(1, d.balance / (d.start || d.balance)));
-  return `<g class="dragon-g" data-goto="dragon-${d.id}" data-tip="<b>${esc(esc(d.name))}</b><br>${money(d.balance)} at ${d.apr}%<br>Breathes ${money(d.balance * d.apr / 1200)} of interest a month">
-  <g transform="translate(${x} ${y}) scale(${sc})"><g class="bob" style="animation-delay:${i * .5}s">${dragonArt(d, 'dg' + i, true)}
-    <rect x="-34" y="40" width="80" height="8" rx="4" fill="#fff" opacity=".9"/><rect x="-34" y="40" width="${80 * hp}" height="8" rx="4" fill="#d03b3b"/>
-  </g></g></g>`;
-}
-function dragonArt(d, g, animate) {
-  const kind = d.apr >= 15 ? 'hot' : d.apr >= 7 ? 'warm' : 'cool';
-  const [body, dark, belly] = DRAGON_HUES[kind];
-  const flap = reduced || !animate ? '' : (o, dur) => `<animateTransform attributeName="transform" type="rotate" values="0 ${o};-14 ${o};0 ${o}" dur="${dur}s" repeatCount="indefinite"/>`;
-  return `<defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${body}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
-    <g>${flap ? flap('10 -6', 1.3) : ''}<path d="M10 -6 L30 -62 Q36 -66 42 -60 L66 -22 Q56 -28 50 -18 Q42 -28 34 -14 Q26 -22 18 -6Z" fill="${dark}"/>
-      <path d="M30 -62 L34 -14 M42 -60 L50 -18" stroke="${body}" stroke-width="1.5" opacity=".6"/></g>
-    <path d="M28 4 C52 2 64 22 84 10 L88 16 C68 34 50 18 28 14Z" fill="url(#${g})"/>
-    <path d="M84 10 L98 4 L92 20Z" fill="${dark}"/>
-    <path d="M-22 2 C-20 -16 22 -20 36 -6 C46 4 40 18 20 20 C0 22 -22 16 -22 2Z" fill="url(#${g})"/>
-    <path d="M-16 8 C0 18 20 18 34 10 C22 22 -2 22 -16 8Z" fill="${belly}"/>
-    <path d="M-6 13 l2 5 M4 15 l1 5 M14 15 l0 5 M24 13 l-1 5" stroke="${dark}" stroke-width="1.2" opacity=".5"/>
-    <path d="M-8 -12 l4 -8 l3 7 M4 -16 l4 -8 l3 7 M16 -16 l4 -8 l3 7 M28 -11 l4 -7 l2 6" fill="${dark}"/>
-    <path d="M-2 18 l-4 12 l6 0 M22 18 l2 12 l6 0" stroke="${dark}" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <path d="M-14 -4 C-24 -14 -32 -26 -42 -28 L-46 -16 C-36 -14 -28 -4 -20 6Z" fill="url(#${g})"/>
-    <path d="M-40 -32 C-50 -36 -64 -32 -72 -24 L-74 -18 C-64 -16 -56 -13 -46 -12 C-38 -14 -34 -24 -40 -32Z" fill="${body}"/>
-    <path d="M-72 -18 C-64 -12 -54 -10 -46 -12" stroke="${dark}" stroke-width="1.5" fill="none"/>
-    <path d="M-42 -32 L-34 -46 L-38 -31Z M-48 -34 L-44 -46 L-44 -33Z" fill="${dark}"/>
-    <circle cx="-54" cy="-26" r="3.2" fill="#ffd76a"/><ellipse cx="-54" cy="-26" rx="1" ry="2.6" fill="#1b1505"/>
-    <circle cx="-70" cy="-23" r="1.1" fill="${dark}"/>
-    ${d.apr >= 15 ? `<path d="M-74 -20 C-86 -26 -96 -18 -108 -24 C-100 -14 -112 -10 -104 -4 C-94 -8 -86 -10 -74 -16Z" fill="#f2b632"><animate attributeName="opacity" values="1;.55;1" dur=".9s" repeatCount="indefinite"/></path><path d="M-74 -19 C-82 -22 -88 -17 -94 -19 C-88 -13 -82 -14 -74 -17Z" fill="#fff2b8"/>` : ''}
-    <g>${flap ? flap('2 -8', 1.3) : ''}<path d="M2 -8 L-8 -60 Q-4 -66 4 -62 L32 -26 Q22 -30 18 -18 Q10 -28 4 -14Z" fill="${body}"/>
-      <path d="M-8 -60 L4 -14 M4 -62 L18 -18" stroke="${dark}" stroke-width="1.5" opacity=".45"/></g>`;
-}
-function sceneSVG() {
-  const L = levelInfo(S.xp), tier = wallTier(), inv = acctTotal('invest');
-  const towers = Math.min(4, 1 + Math.floor(L.lvl / 3));
-  const W = 900, H = 320, gx = 290, G = 262;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your kingdom: a castle at level ${L.lvl}, walls tier ${tier}, ${S.debts.filter(d => d.balance > 0).length} debt dragons">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient>
-    <linearGradient id="stoneG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--stone)"/><stop offset=".75" stop-color="var(--stone)"/><stop offset="1" stop-color="var(--stone2)"/></linearGradient>
-    <linearGradient id="roofG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--roof)"/><stop offset=".6" stop-color="var(--roof)"/><stop offset="1" stop-color="var(--ink)" stop-opacity=".9"/></linearGradient>
-    <pattern id="bricks" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 12H24M0 6H24M6 0V6M18 6V12" stroke="var(--stone2)" stroke-width="1" opacity=".45" fill="none"/></pattern>
-    <radialGradient id="glow"><stop offset="0" stop-color="var(--win)" stop-opacity=".55"/><stop offset="1" stop-color="var(--win)" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#sky)"/>
-  <circle cx="815" cy="58" r="40" fill="url(#glow)"/><circle cx="815" cy="58" r="24" fill="var(--gold-fill)"/>
-  ${[[120, 60, 1], [470, 40, .8], [690, 92, .7]].map(([cx, cy, k]) => `<g fill="var(--cloud)" opacity=".85" transform="translate(${cx} ${cy}) scale(${k})"><ellipse cx="0" cy="0" rx="38" ry="13"/><circle cx="-14" cy="-8" r="14"/><circle cx="10" cy="-12" r="17"/></g>`).join('')}
-  <path d="M0 210 L90 150 L160 196 L250 136 L350 200 L450 150 L560 205 L660 160 L760 200 L900 150 V260 H0Z" fill="var(--hill2)" opacity=".35"/>
-  <path d="M0 240 Q150 196 320 226 T640 216 T900 230 V320 H0Z" fill="var(--hill1)"/>
-  <path d="M0 274 Q200 244 420 266 T900 262 V320 H0Z" fill="var(--hill2)"/>
-  <path d="M${gx - 22} ${G} Q${gx - 10} 290 ${gx - 60} 320 H${gx + 60} Q${gx + 10} 290 ${gx + 22} ${G}Z" fill="var(--path)" opacity=".8"/>`;
-  // night sky, birds, village (grows with the savings rate), grass
-  s += `<g style="opacity:var(--star)" fill="#fff">${[[60, 30], [180, 22], [260, 70], [400, 26], [520, 80], [610, 34], [760, 120], [880, 40], [340, 110], [130, 120]].map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="${k % 3 ? 1.2 : 1.8}"/>`).join('')}</g>`;
-  s += `<g fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" opacity=".45">${[[380, 70], [400, 82], [420, 66]].map(([x, y]) => `<path d="M${x - 6} ${y} q3 -4 6 0 q3 -4 6 0"/>`).join('')}</g>`;
-  const rate = monthAgg(curMonth()).rate, houses = 1 + (rate >= .1) + (rate >= .2);
-  for (let k = 0; k < houses; k++) {
-    const hx = 430 + k * 34, hy = G + 4 - (k % 2) * 4;
-    s += `<g><rect x="${hx - 12}" y="${hy - 20}" width="24" height="20" fill="var(--stone)"/><rect x="${hx - 12}" y="${hy - 20}" width="24" height="20" fill="url(#bricks)"/><path d="M${hx - 16} ${hy - 19} L${hx} ${hy - 34} L${hx + 16} ${hy - 19}Z" fill="var(--s2)"/>
-      <rect x="${hx - 3}" y="${hy - 11}" width="6" height="11" fill="var(--wood)"/><rect x="${hx + 5}" y="${hy - 16}" width="5" height="5" fill="var(--win)"/></g>`;
-  }
-  s += `<g fill="var(--leaf)" opacity=".7">${[30, 110, 200, 380, 520, 600, 690, 770, 860].map((x, k) => `<path d="M${x} ${300 + (k % 3) * 6} l3 -10 l2 10 l3 -8 l2 8Z"/>`).join('')}</g>`;
-  // keep
-  const kH = 96 + Math.min(L.lvl, 10) * 6, kx = gx - 56, kw = 112, ky = G - kH;
-  const tower = (x, h, w = 38) => {
-    const ty = G - h;
-    return `<rect x="${x - w / 2}" y="${ty}" width="${w}" height="${h}" fill="url(#stoneG)"/><rect x="${x - w / 2}" y="${ty}" width="${w}" height="${h}" fill="url(#bricks)"/>
-      <rect x="${x - w / 2 - 3}" y="${ty - 4}" width="${w + 6}" height="6" fill="var(--stone2)"/>
-      <path d="M${x - w / 2 - 6} ${ty - 4} L${x} ${ty - 50} L${x + w / 2 + 6} ${ty - 4}Z" fill="url(#roofG)"/>
-      <line x1="${x}" y1="${ty - 50}" x2="${x}" y2="${ty - 66}" stroke="var(--ink2)" stroke-width="1.5"/><path class="flag" d="M${x} ${ty - 66} h14 l-4 4 l4 4 h-14Z" fill="var(--gold-fill)"/>
-      <rect x="${x - 3}" y="${ty + 18}" width="6" height="16" rx="3" fill="var(--ink)" opacity=".75"/>`;
-  };
-  const tx = [[gx - 92, kH - 14], [gx + 92, kH - 14], [gx - 136, kH - 44], [gx + 136, kH - 44]].slice(0, towers);
-  tx.slice(2).forEach(([x, h]) => s += tower(x, h, 32));
-  // walls by tier: palisade, stone wall, wall with gatehouse, plus moat at tier 3
-  if (tier === 0) {
-    for (let x = gx - 180; x <= gx + 180; x += 12) s += `<path d="M${x} ${G} v-18 l4 -6 l4 6 v18Z" fill="var(--wood)" opacity=".85"/>`;
-    s += `<text x="${gx}" y="300" text-anchor="middle" font-size="13" fill="var(--ink)" opacity=".8" font-family="DM Sans, sans-serif">Save 1 month of essentials to build stone walls</text>`;
-  }
-  tx.slice(0, 2).forEach(([x, h]) => s += tower(x, h));
-  s += `<rect x="${kx}" y="${ky}" width="${kw}" height="${kH}" fill="url(#stoneG)"/><rect x="${kx}" y="${ky}" width="${kw}" height="${kH}" fill="url(#bricks)"/>`;
-  for (let x = kx; x < kx + kw; x += 22) s += `<rect x="${x}" y="${ky - 12}" width="14" height="12" fill="var(--stone)"/>`;
-  s += `<path d="M${kx + 22} ${ky + 44} v-12 a8 8 0 0 1 16 0 v12Z M${kx + kw - 38} ${ky + 44} v-12 a8 8 0 0 1 16 0 v12Z" fill="var(--win)"/>
-    <circle cx="${kx + 30}" cy="${ky + 36}" r="16" fill="url(#glow)"/><circle cx="${kx + kw - 30}" cy="${ky + 36}" r="16" fill="url(#glow)"/>
-    <path d="M${gx - 10} ${ky + 8} h20 v34 l-10 -7 l-10 7Z" fill="var(--royal)"/><circle cx="${gx}" cy="${ky + 22}" r="5" fill="var(--gold-fill)"/>
-    <line x1="${gx}" y1="${ky - 12}" x2="${gx}" y2="${ky - 52}" stroke="var(--ink2)" stroke-width="2"/><path class="flag" d="M${gx} ${ky - 52} h30 l-8 8 l8 8 h-30Z" fill="var(--gold-fill)"/>`;
-  if (tier > 0) {
-    const wh = 22 + tier * 12, wy = G - wh;
-    s += `<rect x="${gx - 190}" y="${wy}" width="380" height="${wh}" fill="url(#stoneG)"/><rect x="${gx - 190}" y="${wy}" width="380" height="${wh}" fill="url(#bricks)"/>`;
-    for (let x = gx - 190; x < gx + 190; x += 18) s += `<rect x="${x}" y="${wy - 9}" width="11" height="9" fill="var(--stone)"/>`;
-    if (tier >= 2) [gx - 196, gx + 196].forEach(x => s += `<rect x="${x - 14}" y="${wy - 26}" width="28" height="${wh + 26}" fill="url(#stoneG)"/><rect x="${x - 16}" y="${wy - 30}" width="32" height="6" fill="var(--stone2)"/>`);
-  }
-  s += `<path d="M${gx - 16} ${G} v-24 a16 16 0 0 1 32 0 v24Z" fill="var(--wood)"/><path d="M${gx - 16} ${G - 20} h32 M${gx - 16} ${G - 10} h32 M${gx - 8} ${G} v-36 M${gx} ${G} v-40 M${gx + 8} ${G} v-36" stroke="var(--ink)" stroke-width="1.5" opacity=".35"/>`;
-  if (tier === 3) s += `<path d="M${gx - 230} ${G + 6} Q${gx} ${G + 22} ${gx + 230} ${G + 6} L${gx + 230} ${G + 12} Q${gx} ${G + 30} ${gx - 230} ${G + 12}Z" fill="var(--s1)" opacity=".55"/>`;
-  // orchard
-  if (inv > 0) {
-    const trees = Math.max(1, Math.min(6, Math.round(Math.log10(inv + 1) * 1.5)));
-    for (let i = 0; i < trees; i++) {
-      const x = 46 + i * 24, y = 252 - (i % 2) * 6;
-      s += `<rect x="${x - 2}" y="${y}" width="4" height="16" fill="var(--wood)"/><circle cx="${x}" cy="${y - 6}" r="12" fill="var(--s6)"/><circle cx="${x + 4}" cy="${y - 10}" r="8" fill="var(--leaf)"/>
-        <circle cx="${x - 5}" cy="${y - 4}" r="2.4" fill="var(--gold-fill)"/><circle cx="${x + 5}" cy="${y - 2}" r="2.4" fill="var(--gold-fill)"/>`;
-    }
-    s += `<text x="${46 + (trees - 1) * 12}" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" opacity=".85" font-family="DM Sans, sans-serif">Orchard ${money(inv)}</text>`;
-  }
-  const live = S.debts.filter(d => d.balance > 0).sort((a, b) => b.apr - a.apr);
-  const spots = live.length > 3 ? [[575, 175], [690, 92], [835, 150], [745, 235]] : [[585, 178], [705, 100], [780, 200]];
-  live.slice(0, 4).forEach((d, i) => { const sc = (live.length > 3 ? .5 : .6) + Math.min(1, d.balance / 15000) * .3; s += dragonSVG(d, i, spots[i][0], spots[i][1], sc); });
-  if (!live.length && S.debts.length) s += `<text x="680" y="160" text-anchor="middle" font-size="18" fill="var(--ink)" font-family="Cinzel, serif">The skies are clear. Every dragon is slain.</text>`;
-  return s + '</svg>';
+// Artwork from the Coinhold design kit (art/*.svg). The single-file build swaps these paths for inline copies.
+const ART_INLINE = typeof window.__COINHOLD_ART__ === 'object' ? window.__COINHOLD_ART__ : null;
+const art = name => (ART_INLINE && ART_INLINE[name]) || 'art/' + name + '.svg';
+const dragonKind = d => d.apr >= 15 ? 'red' : d.apr >= 7 ? 'orange' : 'violet';
+const dragonImg = (d, pose) => art(`dragon-${dragonKind(d)}-${pose || (d.balance <= 0 ? 'defeated' : 'idle')}`);
+const WALL_STAGES = ['palisade', 'stone', 'gatehouse', 'moat'];
+function sceneHTML() {
+  const tier = wallTier(), inv = acctTotal('invest'), stage = WALL_STAGES[tier];
+  const live = S.debts.filter(d => d.balance > 0).sort((a, b) => b.apr - a.apr).slice(0, 4);
+  const spots = [[15, 31], [86, 45], [31, 13], [70, 12]];
+  let h = `<img class="backdrop day-art" src="${art('castle-' + stage + '-day')}" alt="Your castle with ${stage} walls" width="800" height="420">
+    <img class="backdrop night-art" src="${art('castle-' + stage + '-night')}" alt="" width="800" height="420"><div class="layer">`;
+  live.forEach((d, i) => {
+    const w = 15 + Math.min(1, d.balance / 15000) * 6, hp = Math.max(0, Math.min(1, d.balance / (d.start || d.balance)));
+    h += `<div class="sdragon" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--w:${w}%;--d:${i * .5}s" data-goto="dragon-${d.id}" data-dragon="${d.id}" data-tip="<b>${esc(esc(d.name))}</b><br>${money(d.balance)} at ${d.apr}%<br>Breathes ${money(d.balance * d.apr / 1200)} of interest a month">
+      <img src="${dragonImg(d)}" alt="${esc(d.name)} dragon"><div class="hpmini"><i style="width:${hp * 100}%"></i></div></div>`;
+  });
+  if (inv > 0) h += `<span class="orchard-label" style="left:86.5%;bottom:auto;top:56%">Orchard ${money(inv)}</span>`;
+  return h + '</div>';
 }
 function renderKingdom() {
   const cm = curMonth(), a = monthAgg(cm), pm = monthAgg(addMonths(cm, -1));
@@ -596,7 +509,7 @@ function renderKingdom() {
     const hp = d.start ? d.balance / d.start : 1, fire = d.balance * d.apr / 1200;
     return `<div class="dragon ${d.balance <= 0 ? 'slain' : d.apr >= 15 ? 'hot' : ''}" id="dragon-${d.id}">
       <div class="top"><div><h3>${esc(d.name)}</h3><span class="small muted">${d.apr}% APR</span></div>
-        <svg class="portrait" viewBox="-112 -68 214 104" aria-hidden="true"${d.balance <= 0 ? ' style="filter:grayscale(1);opacity:.5"' : ''}>${dragonArt(d, 'pd-' + d.id, false)}</svg></div>
+        <img class="portrait-img" src="${dragonImg(d)}" alt=""></div>
       <div class="hp" role="progressbar" aria-label="${esc(d.name)} remaining balance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(hp * 100)}"><i style="width:${Math.max(0, Math.min(100, hp * 100))}%"></i></div>
       <div class="top small"><span><b>${money(d.balance)}</b> HP left</span><span class="muted">${d.start ? pct(1 - hp) + ' defeated' : ''}</span></div>
       ${d.balance > 0 ? `<p class="small muted">Breathes ${money(fire, 2)} of interest fire each month.</p>
@@ -606,9 +519,7 @@ function renderKingdom() {
     </div>`;
   }).join('') : '<div class="empty">No dragons yet. Add debts in the Ledger, and each one appears here with an HP bar you can whittle down.</div>';
   const accts = S.accounts.map(ac => `<div class="dragon" style="background:var(--surface2)">
-      <div class="top"><div><h3>${esc(ac.name)}</h3><span class="tag">${ac.kind === 'invest' ? 'Orchard' : 'Castle walls'}</span></div>${ac.kind === 'invest'
-        ? `<svg class="portrait" viewBox="0 0 96 48" aria-hidden="true"><rect x="46" y="28" width="5" height="18" fill="var(--wood)"/><circle cx="48" cy="22" r="17" fill="var(--s6)"/><circle cx="54" cy="16" r="11" fill="var(--leaf)"/><circle cx="40" cy="22" r="3.5" fill="var(--gold-fill)"/><circle cx="55" cy="28" r="3.5" fill="var(--gold-fill)"/><circle cx="50" cy="12" r="3" fill="var(--gold-fill)"/><rect x="22" y="44" width="52" height="3" rx="1.5" fill="var(--hill2)"/></svg>`
-        : `<svg class="portrait" viewBox="0 0 96 48" aria-hidden="true"><rect x="10" y="18" width="76" height="28" fill="var(--stone)"/><rect x="10" y="18" width="76" height="28" fill="url(#bricks)"/>${[10, 26, 42, 58, 74].map(x => `<rect x="${x}" y="10" width="12" height="9" fill="var(--stone)"/>`).join('')}<path d="M40 46 v-12 a8 8 0 0 1 16 0 v12Z" fill="var(--wood)"/></svg>`}</div>
+      <div class="top"><div><h3>${esc(ac.name)}</h3><span class="tag">${ac.kind === 'invest' ? 'Orchard' : 'Castle walls'}</span></div><img class="portrait-img" src="${art(ac.kind === 'invest' ? 'scene-gold-tree' : 'keep-stage-' + (wallTier() + 1))}" alt=""></div>
       <div class="top"><b style="font-size:1.2rem">${money(ac.balance)}</b>${ac.kind === 'emergency' ? `<span class="small muted">${wm.toFixed(1)} months covered</span>` : ''}</div>
       <div class="row"><button class="btn sm" data-dep="${ac.id}">Deposit</button></div>
       <form class="inline-form" data-depform="${ac.id}" hidden><input id="dep-${ac.id}" type="number" min="1" step="any" placeholder="Amount" aria-label="Deposit amount" required><button class="btn sm gold">Add gold</button></form>
@@ -627,7 +538,7 @@ function renderKingdom() {
   $('#view').innerHTML = `<div class="wrap" style="gap:16px">
     ${welcome}
     ${headline}
-    <div class="scene">${sceneSVG()}<div class="ribbon">${levelInfo(S.xp).title} of Coinhold</div><div class="cap"><span>Walls: tier ${tier} (${wm.toFixed(1)} mo)</span>${ready ? `<span><a href="#quests">${ready} quest reward${ready > 1 ? 's' : ''} to claim</a></span>` : ''}</div></div>
+    <div class="scene">${sceneHTML()}<div class="ribbon">${levelInfo(S.xp).title} of Coinhold</div><div class="cap"><span>Walls: tier ${tier} (${wm.toFixed(1)} mo)</span>${ready ? `<span><a href="#quests">${ready} quest reward${ready > 1 ? 's' : ''} to claim</a></span>` : ''}</div></div>
     <div class="stats">
       <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.coin}</span><span class="label">Kingdom value</span><span class="v">${money(nw)}</span><span class="d">${prevH ? `<span class="${nwDelta >= 0 ? 'up' : 'down'}">${nwDelta >= 0 ? '▲' : '▼'} ${money(Math.abs(nwDelta))}</span> since ${monthName(prevH.month)}` : 'Net worth: savings minus debts'}</span>${spark}</div>
       <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.chart}</span><span class="label">Left this month</span><span class="v ${a.flow < 0 ? 'down' : ''}">${money(a.flow)}</span><span class="d">${money(a.income)} in, ${money(a.spend + a.debt + a.save)} out</span></div>
@@ -822,27 +733,10 @@ function recurringBills() {
 }
 const ordinal = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
 function buildingLevel(v) { return v <= 0 ? 0 : v < 250 ? 1 : v < 1000 ? 2 : v < 3000 ? 3 : 4; }
-function buildingSVG(kind, lvl) {
-  const c = STREAMS[kind].color, k = Math.max(1, lvl);
-  const stars = Array.from({ length: 4 }, (_, i) => `<path transform="translate(${118 + i * 14} 12)" d="M0 -5 L1.5 -1.5 L5 -1.2 L2.3 1.2 L3.1 5 L0 3 L-3.1 5 L-2.3 1.2 L-5 -1.2 L-1.5 -1.5Z" fill="${i < lvl ? 'var(--gold-fill)' : 'var(--base)'}"/>`).join('');
-  const ground = `<ellipse cx="90" cy="92" rx="80" ry="7" fill="var(--hill1)"/>`;
-  let art = '';
-  if (kind === 'job') art = `<rect x="${60 - k * 4}" y="${60 - k * 6}" width="${60 + k * 8}" height="${32 + k * 6}" fill="var(--stone)"/><rect x="${60 - k * 4}" y="${60 - k * 6}" width="${60 + k * 8}" height="${32 + k * 6}" fill="url(#bricks)"/>
-      <path d="M${54 - k * 4} ${60 - k * 6} L90 ${36 - k * 6} L${126 + k * 4} ${60 - k * 6}Z" fill="${c}"/>${[0, 1, 2, 3].slice(0, 2 + Math.min(2, k - 1)).map(i => `<rect x="${68 + i * 14 - k * 2}" y="${66 - k * 5}" width="6" height="${22 + k * 5}" fill="var(--surface)" opacity=".85"/>`).join('')}
-      <rect x="84" y="${76}" width="12" height="16" fill="var(--wood)"/><line x1="90" y1="${36 - k * 6}" x2="90" y2="${22 - k * 6}" stroke="var(--ink2)"/><path d="M90 ${22 - k * 6} h12 l-3 3 l3 3 h-12Z" fill="var(--gold-fill)"/>`;
-  else if (kind === 'business') art = `${k >= 3 ? `<rect x="104" y="58" width="44" height="34" fill="var(--stone)"/><path d="M100 58 L126 42 L152 58Z" fill="${c}"/>` : ''}
-      <rect x="40" y="60" width="64" height="32" fill="var(--wood)"/><path d="M34 60 h76 l-6 -18 h-64Z" fill="${c}"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${40 + i * 14} 42 h7 l2 18 h-11Z" fill="#fff" opacity=".8"/>`).join('')}
-      <rect x="46" y="66" width="52" height="4" fill="var(--surface)" opacity=".6"/>${Array.from({ length: k + 1 }, (_, i) => `<circle cx="${52 + i * 11}" cy="${63}" r="4" fill="var(--gold-fill)"/>`).join('')}
-      <rect x="20" y="78" width="16" height="14" fill="var(--wood)"/><rect x="24" y="70" width="12" height="10" fill="var(--wood)" opacity=".8"/>`;
-  else if (kind === 'side') art = `<rect x="56" y="56" width="58" height="36" fill="var(--stone)"/><path d="M50 58 L85 34 L120 58Z" fill="${c}"/><rect x="100" y="30" width="9" height="20" fill="var(--stone2)"/>
-      ${Array.from({ length: k }, (_, i) => `<circle cx="${106 + i * 5}" cy="${24 - i * 7}" r="${4 + i}" fill="var(--muted)" opacity="${.45 - i * .08}"/>`).join('')}
-      <rect x="64" y="70" width="14" height="22" fill="var(--wood)"/><rect x="88" y="66" width="16" height="12" fill="var(--win)"/><path d="M124 92 h26 v-6 h-6 v-8 h-14 v8 h-6Z" fill="var(--ink2)"/>`;
-  else if (kind === 'passive') art = `<path d="M18 92 Q50 30 90 30 Q130 30 162 92Z" fill="var(--hill2)"/><path d="M68 92 v-26 a22 22 0 0 1 44 0 v26Z" fill="var(--ink)" opacity=".85"/>
-      <path d="M64 92 v-28 a26 26 0 0 1 52 0 v28" fill="none" stroke="var(--wood)" stroke-width="6"/><rect x="${118}" y="78" width="30" height="12" rx="2" fill="var(--stone2)"/>
-      ${Array.from({ length: k + 1 }, (_, i) => `<circle cx="${122 + i * 6}" cy="${76 - (i % 2) * 3}" r="4" fill="var(--gold-fill)"/>`).join('')}<circle cx="124" cy="92" r="3" fill="var(--ink2)"/><circle cx="142" cy="92" r="3" fill="var(--ink2)"/>`;
-  else art = `<path d="M50 92 L90 40 L130 92Z" fill="${c}"/><path d="M80 92 L90 70 L100 92Z" fill="var(--ink)" opacity=".7"/><line x1="90" y1="40" x2="90" y2="22" stroke="var(--ink2)"/><path d="M90 22 h14 l-4 4 l4 4 h-14Z" fill="var(--gold-fill)"/>
-      ${Array.from({ length: k }, (_, i) => `<rect x="${136 + (i % 2) * 12}" y="${80 - Math.floor(i / 2) * 12}" width="11" height="11" fill="var(--wood)"/>`).join('')}`;
-  return `<svg viewBox="0 0 180 100" class="bld${lvl ? '' : ' unbuilt'}" aria-hidden="true">${ground}${art}${stars}</svg>`;
+const BUILDING_ART = { job: 'guild-hall', business: 'market', side: 'workshop', passive: 'gold-mine', otherinc: 'trading-post' };
+function buildingImg(kind, lvl) {
+  return `<img class="bld-img${lvl ? '' : ' unbuilt'}" src="${art('building-' + BUILDING_ART[kind] + '-' + Math.max(1, lvl))}" alt="" loading="lazy">
+    <div class="stars" aria-label="${lvl} of 4 stars">${[1, 2, 3, 4].map(k => k <= lvl ? '<b>★</b>' : '★').join('')}</div>`;
 }
 function sankeySVG(av, bills, W) {
   const billsNonDebt = bills.filter(b => b.cat !== 'debt').reduce((s, b) => s + b.amount, 0);
@@ -900,7 +794,7 @@ function renderRealm() {
     const v = av.inc[c], lvl = buildingLevel(v), st = STREAMS[c];
     const delta = cur.inc[c] - prev.inc[c];
     const biz = c === 'business' && (av.inc.business > 0 || av.bizcost > 0);
-    return `<div class="holding ${lvl ? '' : 'empty-h'}">${buildingSVG(c, lvl)}
+    return `<div class="holding ${lvl ? '' : 'empty-h'}">${buildingImg(c, lvl)}
       <div class="hh"><h3>${st.building}</h3><span class="tag">${lvl ? 'Level ' + lvl : 'Not built'}</span></div>
       <p class="small muted">${CATS[c].name}: ${st.blurb.toLowerCase()}.</p>
       ${lvl ? `<div class="kv"><span>Average a month</span><b>${money(v)}</b></div>
