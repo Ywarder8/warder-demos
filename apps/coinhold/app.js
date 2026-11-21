@@ -463,6 +463,7 @@ function renderHeader() {
       <div class="xpbar" role="progressbar" aria-label="Experience to next level" aria-valuemin="0" aria-valuemax="${L.need}" aria-valuenow="${L.into}"><i style="width:${L.max ? 100 : Math.min(100, L.into / L.need * 100)}%"></i></div></div>
     <span class="chip" title="Weekly check-in streak">${ICON.flame}${S.streak.count} wk streak</span>
     <span class="chip" title="Streak shields protect one missed week">${ICON.shield}${S.streak.shields}</span>
+    ${installPrompt && !isStandalone() ? '<button class="btn sm" id="installbtn2">Install app</button>' : ''}
     <button class="btn ${done ? '' : 'gold'}" id="checkin" ${done ? 'disabled' : ''}>${done ? 'Checked in this week' : 'Weekly check-in'}</button>`;
   $('#banner').innerHTML = (S.sample ? `<div class="banner"><span><b>Example kingdom.</b> These are sample numbers so you can see how it plays. Start fresh to build yours.</span><span class="btns"><button class="btn sm primary" id="fresh">Start my own kingdom</button></span></div>` : '')
     + (!storageOK ? `<div class="banner" style="margin-top:8px"><span>This browser is blocking storage, so progress will reset when you close the page. Use Ledger → Backup to keep a copy.</span></div>` : '');
@@ -1175,6 +1176,7 @@ function renderLedger() {
       ${S.debts.map(d => `<tr><td><input type="text" maxlength="80" id="dn-${d.id}" value="${esc(d.name)}" aria-label="Debt name"></td><td><select id="dk-${d.id}" aria-label="Debt type">${Object.entries(DEBT_KINDS).map(([k, n]) => `<option value="${k}" ${d.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td class="num"><input type="number" id="db-${d.id}" value="${d.balance}" step="any" style="width:100px" aria-label="Balance"></td><td class="num"><input type="number" id="da-${d.id}" value="${d.apr}" step="any" style="width:70px" aria-label="APR"></td><td class="num"><input type="number" id="dm-${d.id}" value="${d.min}" step="any" style="width:80px" aria-label="Minimum payment"></td><td class="num"><input type="number" id="dl-${d.id}" value="${d.limit || ''}" placeholder="—" step="any" style="width:90px" aria-label="Credit limit"></td><td><button class="linkbtn small" data-deldebt="${d.id}">Remove</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No debts. Lucky you.</td></tr>'}
       </tbody></table></div>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="adddebt">Add debt</button><button class="btn primary sm" id="saveaccts">Save accounts and debts</button></div></section>
+    ${installPanel()}
     ${securityPanel()}
     <section class="panel span2"><div class="panel-head"><h2>Backup and reset</h2><span class="muted small">Your kingdom lives only in this browser</span></div>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="backup">Copy backup code</button><button class="btn" id="restore">Restore from backup</button><button class="btn" id="loadsample">Load example kingdom</button><button class="btn danger" id="wipe">Erase and start fresh</button></div></section>
@@ -1191,6 +1193,18 @@ function saveAccounts() {
     d.kind = Object.hasOwn(DEBT_KINDS, val('dk-' + d.id)) ? val('dk-' + d.id) : 'loan'; d.limit = round2(clampNum(val('dl-' + d.id), 0, MAX_AMT));
   });
   aggCache.clear();
+}
+
+/* ---------- install ---------- */
+let installPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installPanel() {
+  if (isStandalone()) return `<section class="panel span2 install"><div class="panel-head"><h2>Installed</h2><span class="muted small">Coinhold is running as an app on this device and works offline.</span></div></section>`;
+  return `<section class="panel span2 install"><div class="panel-head"><h2>Install Coinhold on your phone</h2><span class="muted small">It opens like any app, works offline, and your data stays on the device.</span></div>
+    ${installPrompt ? '<button class="btn gold big" id="installbtn" style="align-self:flex-start">Install the app</button>' : ''}
+    <div class="os"><div><b>iPhone or iPad (Safari)</b><ol><li>Tap the Share button.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol></div>
+    <div><b>Android (Chrome)</b><ol><li>Tap the menu (three dots).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>.</li></ol></div></div></section>`;
 }
 
 /* ---------- lock screen ---------- */
@@ -1236,6 +1250,7 @@ document.addEventListener('click', e => {
   if (!S && t.id !== 'forgot' && t.id !== 'okbtn') return;
   if (t.id === 'checkin') return checkIn(t);
   if (t.id === 'locknow') return lockNow();
+  if ((t.id === 'installbtn' || t.id === 'installbtn2') && installPrompt) { const ev = installPrompt; installPrompt = null; ev.prompt(); ev.userChoice.finally(() => render()); return; }
   if (t.id === 'pinoff') return confirmBox('Turn off the PIN lock?', 'Your data will be stored unencrypted in this browser.', 'Turn off', () => removePin().then(() => { render(); toast('PIN lock is off.'); }));
   if (t.id === 'forgot') return confirmBox('Erase everything?', 'Without the PIN the data can\u2019t be opened. This deletes it and starts a new, empty kingdom.', 'Erase', () => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.fails'); } catch {} lockedBlob = null; S = emptyState(); save(); location.hash = '#kingdom'; render(); });
   if (t.id === 'fresh' || t.id === 'wipe') return confirmBox('Start your own kingdom?', 'This erases everything in Coinhold on this browser, including the example data, and gives you an empty kingdom.', 'Erase and start', () => { S = emptyState(); S.claimed.logger_first = todayStr(); save(); location.hash = '#kingdom'; render(); toast('Your kingdom is founded. Head to the Ledger to add your money.'); });
@@ -1321,4 +1336,14 @@ document.addEventListener('click', e => { if (e.target.classList && e.target.cla
 
 if (S) { recordHistory(); save(); }
 render();
+
+/* ---------- installable app ---------- */
+// Offline support. Only on a real origin (not file:// or inside a sandboxed preview).
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) toast('Coinhold was updated. Reopen it to get the newest version.'); hadController = true; });
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (S) render(); });
+addEventListener('appinstalled', () => { installPrompt = null; toast('Coinhold is on your home screen.'); if (S) render(); });
 })();

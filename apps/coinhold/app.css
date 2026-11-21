@@ -1,3 +1,5 @@
+@font-face { font-family: "Cinzel"; font-weight: 400 900; font-display: swap; src: url(fonts/cinzel-latin.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 100 1000; font-display: swap; src: url(fonts/dmsans-latin.woff2) format("woff2"); }
 /* Base reset (the page is standalone, so it carries its own). */
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 html, body { margin: 0; }
@@ -309,3 +311,11 @@ footer { color: var(--muted); font-size: .8rem; text-align: center; padding-top:
 .credit .track { position: relative; height: 12px; border-radius: 99px; background: var(--surface2); box-shadow: inset 0 0 0 1px var(--ring); }
 .credit .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; }
 .credit .track .pace { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink2); }
+
+/* installed app */
+.install { display: flex; flex-direction: column; gap: 10px; }
+.install ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.install .os { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .install .os { grid-template-columns: minmax(0, 1fr); } }
+.install .os > div { background: var(--surface2); border-radius: 12px; padding: 12px; }
+@media (display-mode: standalone) { body { -webkit-user-select: none; user-select: none; } input, textarea, td, .v { -webkit-user-select: text; user-select: text; } }

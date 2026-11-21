@@ -132,6 +132,31 @@ const check = (ok, name, detail = '') => { if (ok) { passed++; console.log('  ok
   check(true, 'correct PIN unlocks after the lockout ends');
   check(await p.evaluate(() => typeof window.S === 'undefined' && typeof window.cryptoKey === 'undefined'), 'app state and key are not exposed on window');
 
+  console.log('Installable app');
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const ap = await ctx.newPage(); const outside = [];
+    ap.on('request', r => { if (!r.url().startsWith(srv.url) && !r.url().startsWith('data:')) outside.push(r.url()); });
+    await ap.goto(srv.url); await ap.waitForSelector('#rank .xpbar');
+    const man = await (await ap.request.get(srv.url + 'manifest.webmanifest')).json();
+    check(man.display === 'standalone' && man.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'), 'manifest: standalone with a maskable 512px icon');
+    let iconsOk = true; for (const i of man.icons) iconsOk = iconsOk && (await ap.request.get(srv.url + i.src)).ok();
+    check(iconsOk, 'manifest: every icon loads');
+    const cdp = await ctx.newCDPSession(ap);
+    const inst = await cdp.send('Page.getInstallabilityErrors');
+    check(!inst.installabilityErrors.length, 'Chrome reports the app as installable', JSON.stringify(inst.installabilityErrors));
+    await ap.evaluate(() => navigator.serviceWorker.ready);
+    await ap.reload(); await ap.waitForSelector('#rank .xpbar');
+    check(await ap.evaluate(() => !!navigator.serviceWorker.controller), 'service worker controls the page');
+    check(await ap.evaluate(() => document.fonts.check('16px "DM Sans"') && document.fonts.check('16px Cinzel')), 'fonts load from the app itself');
+    await ctx.setOffline(true);
+    await ap.goto(srv.url + '#realm'); await ap.waitForSelector('#sankey svg', { timeout: 10000 }).catch(() => {});
+    check(await ap.locator('#sankey svg').count() === 1, 'works offline (realm renders with no network)');
+    await ctx.setOffline(false);
+    check(!outside.length, 'makes no requests outside the app', outside.slice(0, 3).join(', '));
+    await ctx.close();
+  }
+
   console.log('Accessibility, layout and speed');
   const fresh = await newPage();
   for (const v of ['kingdom', 'realm', 'money-map', 'quests', 'advisor', 'ledger']) {

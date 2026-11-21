@@ -14,7 +14,19 @@ deploy never picks it up) until it moves to its own repository.
 node apps/coinhold/tests/serve.js     # http://localhost:8787 with production security headers
 ```
 
-Or open `apps/coinhold/index.html` from any static host. No build step and no runtime dependencies.
+Or put the `apps/coinhold/` folder on any HTTPS static host. No build step and no runtime dependencies.
+
+## Install on a phone
+
+Coinhold is a Progressive Web App: once it's on an HTTPS address, people install it straight from
+the browser, with no app store needed.
+
+- **iPhone / iPad (Safari):** Share button, then **Add to Home Screen**.
+- **Android (Chrome):** the **Install app** button in Coinhold's header or Ledger, or menu, then **Install app**.
+
+Installed, it opens full screen with its own icon, works offline (`sw.js` caches every file) and
+keeps data on the device. To ship an update, change files and bump `VERSION` in `sw.js`.
+For the App Store and Google Play later, wrap the same folder with Capacitor.
 
 ## Layout
 
@@ -23,10 +35,15 @@ apps/coinhold/
   index.html          Page shell: strict Content-Security-Policy, fonts, the app's markup
   app.css             All styles. Colour tokens for light and dark mode at the top
   app.js              The whole app (one IIFE, nothing on window)
+  manifest.webmanifest  App name, icons, colours and shortcuts for installing
+  sw.js               Service worker: offline support and instant loading
+  icons/              App icon (SVG source + PNG sizes, maskable, Apple touch icon)
+  fonts/              Cinzel and DM Sans, self-hosted (SIL Open Font License)
+  DESIGN_BRIEF.md     Prompt for Claude Design to redo the UI and art
   _headers            Security headers for Cloudflare Pages / Netlify
   SECURITY.md         Threat model and the controls that answer it
   tests/
-    coinhold.test.js  65 end-to-end checks (Playwright + axe-core)
+    coinhold.test.js  72 end-to-end checks (Playwright + axe-core)
     serve.js          Local server that sends the same headers as _headers
     bundle-single.js  Inlines CSS/JS into dist/coinhold.html for single-file hosts
 ```
@@ -66,7 +83,7 @@ tap-target sizes; speed budgets (tap < 100ms, view switch < 150ms, 3,000-row CSV
 1. **Art**: replace the hand-drawn SVG with a commissioned illustration set (see below).
 2. **Accounts and sync**: optional sign-in with end-to-end encrypted sync so data moves between devices.
 3. **Bank connection**: an aggregator (Plaid, MX, Teller) behind a small server; CSV stays as the free tier.
-4. **Mobile**: installable PWA first (offline, home-screen icon), then app stores via Capacitor.
+4. **Mobile**: installable PWA (done), then App Store and Google Play via Capacitor.
 5. **Business**: free tier with manual and CSV entry; paid tier with bank sync, sync across devices and seasons/cosmetics.
 6. **Before charging money**: a lawyer's review of the "educational, not advice" wording and the
    privacy policy, plus an external penetration test once there is a server.
