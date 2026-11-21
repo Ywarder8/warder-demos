@@ -407,6 +407,6 @@ nav.tabs a[aria-current="page"] svg { background: var(--royal-soft); }
   .rankbox { min-width: 0; flex: 1 1 calc(100% - 60px); }
   .lvl-badge { width: 40px; height: 45px; }
   header.top .chip { min-height: 34px; padding: 0 10px; font-size: .8rem; }
-  #checkin { margin-left: auto; min-height: 38px; padding: 8px 14px; }
+  #checkin { margin-left: auto; min-height: 42px; padding: 8px 14px; }
   #checkin .long { display: none; }
 }
