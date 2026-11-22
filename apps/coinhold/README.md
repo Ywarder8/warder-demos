@@ -16,6 +16,18 @@ node apps/coinhold/tests/serve.js     # http://localhost:8787 with production se
 
 Or put the `apps/coinhold/` folder on any HTTPS static host. No build step and no runtime dependencies.
 
+## Deploy
+
+Live at **https://coinhold.pages.dev/** (Cloudflare Pages project `coinhold`, separate from the client demos).
+
+```bash
+CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... apps/coinhold/deploy/deploy.sh
+```
+
+`deploy/build-worker.js` packs every app file into one Cloudflare worker that serves them with the
+headers from `_headers` (CSP, HSTS, no framing, noindex). Bump `VERSION` in `sw.js` before deploying
+so installed copies pick up the change.
+
 ## Install on a phone
 
 Coinhold is a Progressive Web App: once it's on an HTTPS address, people install it straight from
@@ -42,7 +54,8 @@ apps/coinhold/
                       (idle/hit/defeated), buildings at 4 levels, keep stages, scenery, app icon
   fonts/              Grenze Gotisch and Inter, self-hosted (SIL Open Font License)
   DESIGN_BRIEF.md     Prompt for Claude Design to redo the UI and art
-  _headers            Security headers for Cloudflare Pages / Netlify
+  _headers            Security headers (applied by the deploy worker, or by Netlify / Pages static hosting)
+  deploy/             build-worker.js + deploy.sh for Cloudflare Pages
   SECURITY.md         Threat model and the controls that answer it
   tests/
     coinhold.test.js  72 end-to-end checks (Playwright + axe-core)
