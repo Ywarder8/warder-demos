@@ -28,6 +28,22 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... apps/coinhold/deploy/deploy.s
 headers from `_headers` (CSP, HSTS, no framing, noindex). Bump `VERSION` in `sw.js` before deploying
 so installed copies pick up the change.
 
+## Bank sync (Plaid)
+
+Ledger → **Connect your bank** opens Plaid Link. After that Coinhold syncs on its own whenever the
+app opens (at most every 4 hours) and on **Sync now**: new, edited and removed transactions,
+plus balances. Savings and investment accounts feed the walls and orchard; credit cards and loans
+become dragons (with card limits); checking accounts are treated as cash flow.
+
+How it fits together:
+- `server/api.js` runs inside the Cloudflare worker at `/api/bank/*` (link-token, exchange, sync, remove).
+- The Plaid access token is sealed with `LINK_KEY` (AES-256-GCM) and only that sealed blob is stored on the
+  phone. The server stores nothing. **Never change `LINK_KEY`**: every connected bank would need reconnecting.
+- Server settings (Cloudflare → Pages → coinhold → Settings → Variables and Secrets):
+  `PLAID_CLIENT_ID` (plain), `PLAID_SECRET` (secret), `PLAID_ENV` (`sandbox` now, `production` after
+  Plaid approves you), `LINK_KEY` (secret, already set). Redeploy after changing them.
+- Sandbox test login in Plaid Link: username `user_good`, password `pass_good`.
+
 ## Install on a phone
 
 Coinhold is a Progressive Web App: once it's on an HTTPS address, people install it straight from
@@ -55,10 +71,11 @@ apps/coinhold/
   fonts/              Grenze Gotisch and Inter, self-hosted (SIL Open Font License)
   DESIGN_BRIEF.md     Prompt for Claude Design to redo the UI and art
   _headers            Security headers (applied by the deploy worker, or by Netlify / Pages static hosting)
+  server/api.js       Bank API (Plaid proxy) that runs in the Cloudflare worker
   deploy/             build-worker.js + deploy.sh for Cloudflare Pages
   SECURITY.md         Threat model and the controls that answer it
   tests/
-    coinhold.test.js  72 end-to-end checks (Playwright + axe-core)
+    coinhold.test.js  72 end-to-end checks (plus 31 bank-sync checks in `bank.test.js`) (Playwright + axe-core)
     serve.js          Local server that sends the same headers as _headers
     bundle-single.js  Inlines CSS/JS into dist/coinhold.html for single-file hosts
 ```
@@ -96,7 +113,8 @@ tap-target sizes; speed budgets (tap < 100ms, view switch < 150ms, 3,000-row CSV
 ## Roadmap to a product
 
 1. **Art**: done with the Claude Design kit (`art/`). Before launch, confirm you hold the rights to sell it, or have an illustrator redraw from it.
-2. **Accounts and sync**: optional sign-in with end-to-end encrypted sync so data moves between devices.
+2. **Bank sync**: done (Plaid). Next: Plaid production approval.
+3. **Accounts and sync**: optional sign-in with end-to-end encrypted sync so data moves between devices.
 3. **Bank connection**: an aggregator (Plaid, MX, Teller) behind a small server; CSV stays as the free tier.
 4. **Mobile**: installable PWA (done), then App Store and Google Play via Capacitor.
 5. **Business**: free tier with manual and CSV entry; paid tier with bank sync, sync across devices and seasons/cosmetics.

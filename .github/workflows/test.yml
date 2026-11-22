@@ -33,6 +33,8 @@ jobs:
         run: node tests/hvac-plumbing.test.js
       - name: Coinhold game (game loop, security, accessibility, speed)
         run: node apps/coinhold/tests/coinhold.test.js
+      - name: Coinhold bank sync (fake Plaid)
+        run: node apps/coinhold/tests/bank.test.js
       - name: Performance budgets (informational; shared runners vary in speed)
         run: node tests/performance.test.js
         continue-on-error: true

@@ -4,9 +4,17 @@ const ROOT = path.resolve(__dirname, '..');
 const headers = {};
 fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').split('\n/sw.js')[0].split('\n').forEach(l => { const m = l.match(/^\s+([\w-]+):\s*(.+)$/); if (m && m[1] !== 'Strict-Transport-Security') headers[m[1]] = m[2]; });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-module.exports = function serve(port = 0) {
+module.exports = function serve(port = 0, env = {}) {
+  const api = import(path.join(ROOT, 'server/api.js'));
   return new Promise(res => {
     const srv = http.createServer((req, rsp) => {
+      if (req.url.startsWith('/api/')) {
+        const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', async () => {
+          const r = new Request('http://' + req.headers.host + req.url, { method: req.method, headers: req.headers, body: req.method === 'POST' ? Buffer.concat(chunks) : undefined });
+          const out = await (await api).handleApi(r, env);
+          rsp.writeHead(out.status, Object.fromEntries(out.headers)); rsp.end(Buffer.from(await out.arrayBuffer()));
+        }); return;
+      }
       let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       if (p.endsWith('/')) p += 'index.html';
       const f = path.join(ROOT, path.normalize(p));

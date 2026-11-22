@@ -25,19 +25,30 @@ const ESSENTIAL = ['home', 'groceries', 'transport', 'health'];
 const DISCRETIONARY = ['dining', 'shopping', 'fun'];
 const TITLES = ['Peasant', 'Farmhand', 'Merchant', 'Squire', 'Knight', 'Baron', 'Earl', 'Duke', 'Prince', 'Monarch'];
 const KEY = 'coinhold.v1';
+// Illustrated icon set in the art's style: filled shapes, #2B2140 outline, a light top highlight.
+const O = 'stroke="#2B2140" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+const svgI = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true" class="ic24">${body}</svg>`;
 const ICON = {
-  flame: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5Z" fill="#eb6834"/></svg>',
-  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5Z" fill="var(--royal)"/></svg>',
-  coin: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="var(--gold-fill)"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b8830c" stroke-width="1.5"/></svg>',
-  ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--good-fill)"/><path d="M4.5 8.2 7 10.5l4.5-5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
-  warn: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 15 14H1Z" fill="var(--warn)"/><path d="M8 6v3.5M8 11.5v.5" stroke="#1b1505" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  over: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--crit-fill)"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  sword: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14.5 3H21v6.5L10 20.5 3.5 14Z"/><path d="M6 17l-3 3M8 13l3 3"/></svg>',
-  scissors: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>',
-  wall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V8h3V5h3v3h6V5h3v3h3v13Z"/><path d="M3 14h18M9 14v7M15 14v7"/></svg>',
-  seed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 4 2 7 8 7ZM12 13c0-4 3-6 8-6 0 4-3 6-8 6Z"/></svg>',
-  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18M6 16v-5M11 16V7M16 16v-8M21 4l-5 4-5-3-5 4"/></svg>',
-  plate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>'
+  coin: svgI(`<circle cx="12" cy="12" r="9" fill="#F2BC45" ${O}/><circle cx="12" cy="12" r="5.6" fill="#FFD86B" stroke="#C98A12" stroke-width="1.2"/><path d="M12 9v6M10.4 10.3h2.4a1 1 0 0 1 0 2h-1.6a1 1 0 0 0 0 2h2.4" stroke="#8A5A00" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M6.5 8.5a6.5 6.5 0 0 1 3-3" stroke="#FFF3C4" stroke-width="1.4" fill="none" stroke-linecap="round"/>`),
+  sword: svgI(`<path d="M14.5 3.5h6v6L10 20l-6-6Z" fill="#D9DDEA" ${O}/><path d="M15.2 5h3.8v3.8L9.6 18.2" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><path d="M4 14l6 6-2 2-6-6Z" fill="#8A5A32" ${O}/><path d="M7 11l6 6" stroke="#F2BC45" stroke-width="3.2" stroke-linecap="round"/><path d="M7 11l6 6" stroke="#2B2140" stroke-width="1.2" stroke-linecap="round" opacity=".25"/>`),
+  shield: svgI(`<path d="M12 2.5 20 5.5v6c0 5-3.5 8.7-8 10.3-4.5-1.6-8-5.3-8-10.3v-6Z" fill="#6C4FD8" ${O}/><path d="M12 5.5v13.2c3-1.4 5.2-4.2 5.2-7.4V7.4Z" fill="#8F75F0"/><path d="M12 8.5l1.1 2.2 2.4.3-1.8 1.6.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.6 2.4-.3Z" fill="#F2BC45" stroke="#2B2140" stroke-width=".8"/>`),
+  wall: svgI(`<path d="M3 21V9h3V6h3v3h2V6h2v3h2V6h3v3h3v12Z" fill="#CFCBDB" ${O}/><path d="M3 14h18M8 14v7M16 14v7M12 9v5" stroke="#9A94AE" stroke-width="1.2"/><path d="M10 21v-3.5a2 2 0 0 1 4 0V21" fill="#8A5A32" ${O}/>`),
+  seed: svgI(`<path d="M12 21v-8" ${O}/><path d="M12 13C12 7.5 8 5 3.5 5c0 4.5 2.5 8 8.5 8Z" fill="#7BC46A" ${O}/><path d="M12 15c0-4.5 3.2-7 8.5-7 0 4.5-3.2 7-8.5 7Z" fill="#4FA34A" ${O}/><circle cx="17" cy="11" r="1.6" fill="#F2BC45" stroke="#2B2140" stroke-width=".8"/>`),
+  flame: svgI(`<path d="M12 2.5c1 3.8 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.4 1.2-4 2.4-5 .1 2 1 3.2 2.2 3.4C11 8 10 5.5 12 2.5Z" fill="#FF8A3D" ${O}/><path d="M12 11.5c.6 1.7 2.6 2.6 2.6 5a2.6 2.6 0 0 1-5.2 0c0-1.5 1.4-2.6 2.6-5Z" fill="#FFD86B"/>`),
+  chart: svgI(`<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="#ECE7FA" ${O}/><rect x="7" y="12" width="2.6" height="5.5" rx=".8" fill="#4CA3E6" stroke="#2B2140" stroke-width="1"/><rect x="10.7" y="8.5" width="2.6" height="9" rx=".8" fill="#2BC496" stroke="#2B2140" stroke-width="1"/><rect x="14.4" y="10.5" width="2.6" height="7" rx=".8" fill="#F2BC45" stroke="#2B2140" stroke-width="1"/>`),
+  plate: svgI(`<circle cx="12" cy="12.5" r="8" fill="#fff" ${O}/><circle cx="12" cy="12.5" r="5" fill="#FFD3A8" stroke="#2B2140" stroke-width="1"/><path d="M4 3v5M2.6 3v3.5a1.4 1.4 0 0 0 2.8 0V3M20.5 3c-1.4 1-1.4 4 0 5v8" ${O} fill="none"/>`),
+  scissors: svgI(`<circle cx="6.5" cy="17.5" r="3" fill="#FF8A7E" ${O}/><circle cx="17.5" cy="17.5" r="3" fill="#FF8A7E" ${O}/><path d="M8.6 15.4 18 3M15.4 15.4 6 3" stroke="#2B2140" stroke-width="3.2" stroke-linecap="round"/><path d="M8.6 15.4 18 3M15.4 15.4 6 3" stroke="#D9DDEA" stroke-width="1.6" stroke-linecap="round"/>`),
+  crown: svgI(`<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z" fill="#F2BC45" ${O}/><path d="M5 19h14" ${O}/><circle cx="12" cy="13.5" r="1.6" fill="#D23B30" stroke="#2B2140" stroke-width=".9"/>`),
+  bank: svgI(`<path d="M12 2.8 21 7.5v1.8H3V7.5Z" fill="#6C4FD8" ${O}/><path d="M5 10.5v7M9.7 10.5v7M14.3 10.5v7M19 10.5v7" stroke="#2B2140" stroke-width="3.4" stroke-linecap="round"/><path d="M5 10.5v7M9.7 10.5v7M14.3 10.5v7M19 10.5v7" stroke="#E9E6F2" stroke-width="1.8" stroke-linecap="round"/><rect x="2.5" y="18" width="19" height="3" rx="1" fill="#CFCBDB" ${O}/><circle cx="12" cy="6.4" r="1.2" fill="#F2BC45"/>`),
+  trophy: svgI(`<path d="M7 9H4.5a3 3 0 0 0 3.8 4M17 9h2.5a3 3 0 0 1-3.8 4" fill="none" ${O}/><path d="M7 3.5h10v6.5a5 5 0 0 1-10 0Z" fill="#F2BC45" ${O}/><path d="M10 15.5h4l.8 3.5H9.2Z" fill="#C98A12" ${O}/><rect x="7" y="19" width="10" height="2.5" rx="1" fill="#6C4FD8" ${O}/>`),
+  book: svgI(`<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5Z" fill="#B0588F" ${O}/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 18H19v3H5.5A1.5 1.5 0 0 1 4 19.5Z" fill="#fff" ${O}/><path d="M8 7.5h7M8 10.5h5" stroke="#FFD3E8" stroke-width="1.4" stroke-linecap="round"/>`),
+  bulb: svgI(`<path d="M12 2.8a6.5 6.5 0 0 0-4 11.6c.8.7 1.1 1.4 1.1 2.4h5.8c0-1 .3-1.7 1.1-2.4A6.5 6.5 0 0 0 12 2.8Z" fill="#FFD86B" ${O}/><rect x="9" y="16.8" width="6" height="4.2" rx="1.2" fill="#CFCBDB" ${O}/><path d="M9.5 7.5a3 3 0 0 1 2.5-1.7" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none"/>`),
+  map: svgI(`<path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20Z" fill="#E9F3D6" ${O}/><path d="M8.5 4v13.5M15.5 6.5V20" stroke="#2B2140" stroke-width="1.2"/><path d="M5 11c2 0 2.5 2 4.5 2s2.5-3 5-3 2.5 2 4.5 2" stroke="#4CA3E6" stroke-width="1.4" fill="none" stroke-linecap="round"/>`),
+  castle: svgI(`<path d="M4 21V8.5h3V6h2.5v2.5h1.5V4h2v4.5h1.5V6H17v2.5h3V21Z" fill="#CFCBDB" ${O}/><path d="M4 8.5 5.5 5 7 8.5M17 8.5 18.5 5 20 8.5" fill="#6C4FD8" ${O}/><path d="M10 21v-4a2 2 0 0 1 4 0v4" fill="#8A5A32" ${O}/><path d="M12 4V1.5h3l-1 1 1 1h-3" fill="#F2BC45" stroke="#2B2140" stroke-width="1"/>`),
+  sync: svgI(`<circle cx="12" cy="12" r="9" fill="#2BC496" ${O}/><path d="M8 10.5a4.3 4.3 0 0 1 7.6-1.6M16 13.5a4.3 4.3 0 0 1-7.6 1.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M15.8 6.6v2.6h-2.6M8.2 17.4v-2.6h2.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#2BB673" stroke="#2B2140" stroke-width="1.2"/><path d="M4.6 8.2 7 10.4l4.4-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  warn: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.4 15 14H1Z" fill="#F2BC45" stroke="#2B2140" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 6v3.5M8 11.6v.3" stroke="#2B2140" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  over: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#E5483C" stroke="#2B2140" stroke-width="1.2"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
 
 /* ---------- utils ---------- */
@@ -81,7 +92,7 @@ function sanitizeState(o) {
   out.sample = o.sample === true;
   const id = v => (typeof v === 'string' && ID_RE.test(v)) ? v : uid();
   if (Array.isArray(o.txns)) out.txns = o.txns.slice(0, MAX_TXNS).map(t => (t && t.cat === 'income') ? { ...t, cat: 'job' } : t).filter(t => t && typeof t.date === 'string' && DATE_RE.test(t.date) && CATS[t.cat] && Object.hasOwn(CATS, t.cat))
-    .map(t => ({ id: id(t.id), date: t.date, desc: cleanText(t.desc, 'Transaction'), amount: round2(clampNum(t.amount, -MAX_AMT, MAX_AMT)), cat: t.cat, ...(t.extra === true ? { extra: true } : {}) }));
+    .map(t => ({ id: id(t.id), date: t.date, desc: cleanText(t.desc, 'Transaction'), amount: round2(clampNum(t.amount, -MAX_AMT, MAX_AMT)), cat: t.cat, ...(t.extra === true ? { extra: true } : {}), ...(typeof t.pid === 'string' && /^[\w-]{1,80}$/.test(t.pid) ? { pid: t.pid } : {}) }));
   if (Array.isArray(o.accounts)) out.accounts = o.accounts.slice(0, 50).filter(a => a && typeof a === 'object')
     .map(a => ({ id: id(a.id), name: cleanText(a.name, 'Account'), kind: a.kind === 'invest' ? 'invest' : 'emergency', balance: round2(clampNum(a.balance, -MAX_AMT, MAX_AMT)) }));
   if (Array.isArray(o.debts)) out.debts = o.debts.slice(0, 50).filter(d => d && typeof d === 'object')
@@ -93,6 +104,10 @@ function sanitizeState(o) {
   if (o.subs && typeof o.subs === 'object') for (const k of Object.keys(o.subs).slice(0, 200)) { const v = o.subs[k]; if ((v === 'keep' || v === 'cancelled') && k !== '__proto__') out.subs[cleanText(k)] = v; }
   const st = o.streak || {};
   out.streak = { count: Math.round(clampNum(st.count, 0, 1e4)), last: Number.isInteger(st.last) ? st.last : null, shields: Math.round(clampNum(st.shields, 0, 2)), total: Math.round(clampNum(st.total, 0, 1e5)) };
+  if (Array.isArray(o.links)) out.links = o.links.slice(0, 10).filter(l => l && typeof l.item === 'string' && /^v1\.[A-Za-z0-9+/=.]{30,2100}$/.test(l.item)).map(l => {
+    const map = {}; if (l.map && typeof l.map === 'object') for (const k of Object.keys(l.map).slice(0, 50)) if (/^[\w-]{1,80}$/.test(k) && ID_RE.test(l.map[k])) map[k] = l.map[k];
+    return { id: id(l.id), item: l.item, inst: cleanText(l.inst, 'Your bank'), cursor: typeof l.cursor === 'string' ? l.cursor.slice(0, 500) : '', last: Math.round(clampNum(l.last, 0, 1e14)), map, error: '' }; });
+  if (typeof o.device === 'string' && /^[a-z0-9]{8,40}$/.test(o.device)) out.device = o.device;
   out.extraPaid = clampNum(o.extraPaid, 0, 1e9); out.manualCount = Math.round(clampNum(o.manualCount, 0, 1e7)); out.invested = o.invested === true;
   return out;
 }
@@ -215,13 +230,13 @@ function sampleState() {
     budgets: { home: 1750, dining: 250, groceries: 560, transport: 330, shopping: 200, health: 80, subs: 60, fun: 150 },
     xp: 640, claimed: { logger_first: today }, subs: {},
     streak: { count: 3, last: lastWeek, shields: 0, total: 9 },
-    extraPaid: 0, manualCount: 0, invested: false
+    extraPaid: 0, manualCount: 0, invested: false, links: [], device: uid() + uid()
   };
 }
 function emptyState() {
   return { v: 1, sample: false, txns: [], accounts: [{ id: uid(), name: 'Emergency fund', kind: 'emergency', balance: 0 }], debts: [], history: [],
     budgets: { home: 0, dining: 0, groceries: 0, transport: 0, shopping: 0, health: 0, subs: 0, fun: 0 }, xp: 0, claimed: {}, subs: {},
-    streak: { count: 0, last: null, shields: 0, total: 0 }, extraPaid: 0, manualCount: 0, invested: false };
+    streak: { count: 0, last: null, shields: 0, total: 0 }, extraPaid: 0, manualCount: 0, invested: false, links: [], device: uid() + uid() };
 }
 let S = load();
 if (!S && !lockedBlob) S = sampleState();
@@ -535,30 +550,34 @@ function renderKingdom() {
     <li><b>Set budgets</b> for each category, then come back weekly to check in and keep your streak.</li></ol>
     <p><a class="btn primary" href="#ledger" style="text-decoration:none;display:inline-block">Open the Ledger</a></p></section>` : '';
   const dragons = S.debts.length ? S.debts.map(d => {
-    const hp = d.start ? d.balance / d.start : 1, fire = d.balance * d.apr / 1200;
-    return `<div class="dragon ${d.balance <= 0 ? 'slain' : d.apr >= 15 ? 'hot' : ''}" id="dragon-${d.id}">
-      <div class="top"><div><h3>${esc(d.name)}</h3><span class="small muted">${d.apr}% APR</span></div>
-        <img class="portrait-img" src="${dragonImg(d)}" alt=""></div>
-      <div class="hp" role="progressbar" aria-label="${esc(d.name)} remaining balance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(hp * 100)}"><i style="width:${Math.max(0, Math.min(100, hp * 100))}%"></i></div>
-      <div class="top small"><span><b>${money(d.balance)}</b> HP left</span><span class="muted">${d.start ? pct(1 - hp) + ' defeated' : ''}</span></div>
-      ${d.balance > 0 ? `<p class="small muted">Breathes ${money(fire, 2)} of interest fire each month.</p>
-      <div class="row"><button class="btn sm" data-min="${d.id}">Pay minimum ${money(d.min)}</button><button class="btn sm primary" data-attack="${d.id}">${ICON.sword.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}Extra attack</button></div>
-      <form class="inline-form" data-attackform="${d.id}" hidden><label class="sr" for="atk-${d.id}" hidden>Amount</label><input id="atk-${d.id}" type="number" min="1" step="any" placeholder="Amount" required><button class="btn sm gold">Strike</button></form>`
-      : '<p class="small"><b>Slain.</b> This debt is paid off.</p>'}
-    </div>`;
-  }).join('') : '<div class="empty">No dragons yet. Add debts in the Ledger, and each one appears here with an HP bar you can whittle down.</div>';
-  const accts = S.accounts.map(ac => `<div class="dragon" style="background:var(--surface2)">
-      <div class="top"><div><h3>${esc(ac.name)}</h3><span class="tag">${ac.kind === 'invest' ? 'Orchard' : 'Castle walls'}</span></div><img class="portrait-img" src="${art(ac.kind === 'invest' ? 'scene-gold-tree' : 'keep-stage-' + (wallTier() + 1))}" alt=""></div>
-      <div class="top"><b style="font-size:1.2rem">${money(ac.balance)}</b>${ac.kind === 'emergency' ? `<span class="small muted">${wm.toFixed(1)} months covered</span>` : ''}</div>
-      <div class="row"><button class="btn sm" data-dep="${ac.id}">Deposit</button></div>
-      <form class="inline-form" data-depform="${ac.id}" hidden><input id="dep-${ac.id}" type="number" min="1" step="any" placeholder="Amount" aria-label="Deposit amount" required><button class="btn sm gold">Add gold</button></form>
-    </div>`).join('');
+    const hp = d.start ? d.balance / d.start : 1, fire = d.balance * d.apr / 1200, kind = dragonKind(d);
+    return `<article class="dragon foe ${d.balance <= 0 ? 'slain' : ''} k-${kind}" id="dragon-${d.id}">
+      <div class="foe-art"><img class="portrait-img" src="${dragonImg(d)}" alt=""></div>
+      <div class="foe-body">
+        <div class="foe-top"><h3>${esc(d.name)}</h3><span class="apr k-${kind}">${d.apr}%</span></div>
+        <div class="foe-hp"><b>${money(d.balance)}</b><span>${d.start ? `of ${money(d.start)}` : ''}</span></div>
+        <div class="hp" role="progressbar" aria-label="${esc(d.name)} remaining balance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(hp * 100)}"><i style="width:${Math.max(0, Math.min(100, hp * 100))}%"></i></div>
+        ${d.balance > 0 ? `<div class="foe-fire">${ICON.flame}<span><b>${money(fire, 2)}</b> interest a month</span></div>
+        <div class="foe-act"><button class="btn primary" data-attack="${d.id}">${ICON.sword}<span>Attack</span></button><button class="btn" data-min="${d.id}">Min ${money(d.min)}</button></div>
+        <form class="inline-form" data-attackform="${d.id}" hidden><input id="atk-${d.id}" type="number" min="1" step="any" placeholder="Extra amount" aria-label="Extra payment amount" required><button class="btn gold">Strike</button></form>`
+        : `<div class="foe-fire done">${ICON.ok}<span><b>Slain.</b> This debt is paid off.</span></div>`}
+      </div></article>`;
+  }).join('') : '<div class="empty">No dragons yet. Add debts in the Ledger, and each one appears here with a health bar you can whittle down.</div>';
+  const accts = S.accounts.map(ac => `<article class="dragon foe vault" >
+      <div class="foe-art"><img class="portrait-img" src="${art(ac.kind === 'invest' ? 'scene-gold-tree' : 'keep-stage-' + (wallTier() + 1))}" alt=""></div>
+      <div class="foe-body">
+        <div class="foe-top"><h3>${esc(ac.name)}</h3><span class="apr k-gold">${ac.kind === 'invest' ? 'Orchard' : 'Walls'}</span></div>
+        <div class="foe-hp"><b>${money(ac.balance)}</b><span>${ac.kind === 'emergency' ? `${wm.toFixed(1)} months covered` : 'invested'}</span></div>
+        <div class="foe-act"><button class="btn gold" data-dep="${ac.id}">${ICON.coin}<span>Deposit</span></button></div>
+        <form class="inline-form" data-depform="${ac.id}" hidden><input id="dep-${ac.id}" type="number" min="1" step="any" placeholder="Amount" aria-label="Deposit amount" required><button class="btn gold">Add gold</button></form>
+      </div></article>`).join('');
   const hot = S.debts.filter(d => d.balance > 0).sort((x, y) => y.apr - x.apr)[0];
-  const headline = isEmpty ? '' : `<div class="headline"><span class="ic">${a.flow >= 0 ? ICON.coin : ICON.warn}</span><p>${a.flow >= 0
-      ? `This month you are <b class="up">${money(a.flow)} ahead</b>.`
-      : `This month you are <b class="down">${money(-a.flow)} behind</b>.`}
-    ${hot ? ` Your biggest threat is the <b>${esc(hot.name)}</b> dragon at ${hot.apr}%.` : ' No dragons left. Grow your orchard.'}
-    ${ready ? ` <a href="#quests">${ready} reward${ready > 1 ? 's' : ''} waiting.</a>` : ''}</p></div>`;
+  const headline = isEmpty ? '' : `<section class="report">
+      <div class="rp-main"><span class="rp-label">${monthName(cm, true)}</span>
+        <span class="rp-big ${a.flow >= 0 ? 'up' : 'down'}">${a.flow >= 0 ? '+' : '−'}${money(Math.abs(a.flow))}</span>
+        <span class="rp-sub">${a.flow >= 0 ? 'ahead so far' : 'behind so far'} · ${money(a.income)} in, ${money(a.spend + a.debt + a.save + a.bizcost)} out</span></div>
+      ${hot ? `<button class="rp-threat" data-goto="dragon-${hot.id}"><img src="${dragonImg(hot)}" alt=""><span><small>Biggest threat</small><b>${esc(hot.name)}</b><em>${hot.apr}% interest</em></span></button>` : ''}
+    </section>`;
   const hs = S.history.slice(-12);
   const spark = (() => { if (hs.length < 2) return ''; const v = hs.map(h => h.nw), lo = Math.min(...v), hi = Math.max(...v), rg = hi - lo || 1;
     const pts = v.map((x, i) => `${(i / (v.length - 1) * 100).toFixed(1)},${(30 - (x - lo) / rg * 26).toFixed(1)}`).join(' ');
@@ -573,10 +592,10 @@ function renderKingdom() {
       ${ready ? `<a class="btn gold big" href="#quests">${ICON.coin}<span>Claim ${ready} reward${ready > 1 ? 's' : ''}</span></a>` : `<a class="btn big" href="#quests">${ICON.flame}<span>Quests</span></a>`}
     </div>
     <div class="stats">
-      <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.coin}</span><span class="label">Kingdom value</span><span class="v">${money(nw)}</span><span class="d">${prevH ? `<span class="${nwDelta >= 0 ? 'up' : 'down'}">${nwDelta >= 0 ? '▲' : '▼'} ${money(Math.abs(nwDelta))}</span> since ${monthName(prevH.month)}` : 'Net worth: savings minus debts'}</span>${spark}</div>
-      <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.chart}</span><span class="label">Left this month</span><span class="v ${a.flow < 0 ? 'down' : ''}">${money(a.flow)}</span><span class="d">${money(a.income)} in, ${money(a.spend + a.debt + a.save)} out</span></div>
-      <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.seed}</span><span class="label">Saved this month</span><span class="v">${pct(a.rate)}</span><span class="d">of income this month · goal 20%</span><div class="mini" aria-hidden="true"><i style="width:${Math.min(100, a.rate / .3 * 100)}%;background:${a.rate >= .2 ? 'var(--good-fill)' : 'var(--s1)'}"></i><b style="left:${.2 / .3 * 100}%"></b></div></div>
-      <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.sword}</span><span class="label">Debt left</span><span class="v">${money(debtTotal())}</span><span class="d">${money(S.debts.reduce((s, d) => s + d.balance * d.apr / 1200, 0))} interest a month</span><div class="mini" aria-hidden="true"><i style="width:${startDebt ? (1 - debtTotal() / startDebt) * 100 : 0}%;background:var(--good-fill)"></i></div></div>
+      <div class="stat"><span class="ico">${ICON.coin}</span><span class="label">Kingdom value</span><span class="v">${money(nw)}</span><span class="d">${prevH ? `<span class="${nwDelta >= 0 ? 'up' : 'down'}">${nwDelta >= 0 ? '▲' : '▼'} ${money(Math.abs(nwDelta))}</span> since ${monthName(prevH.month)}` : 'Net worth: savings minus debts'}</span>${spark}</div>
+      <div class="stat"><span class="ico">${ICON.chart}</span><span class="label">Left this month</span><span class="v ${a.flow < 0 ? 'down' : ''}">${money(a.flow)}</span><span class="d">${money(a.income)} in, ${money(a.spend + a.debt + a.save)} out</span></div>
+      <div class="stat"><span class="ico">${ICON.seed}</span><span class="label">Saved this month</span><span class="v">${pct(a.rate)}</span><span class="d">of income this month · goal 20%</span><div class="mini" aria-hidden="true"><i style="width:${Math.min(100, a.rate / .3 * 100)}%;background:${a.rate >= .2 ? 'var(--good-fill)' : 'var(--s1)'}"></i><b style="left:${.2 / .3 * 100}%"></b></div></div>
+      <div class="stat"><span class="ico">${ICON.sword}</span><span class="label">Debt left</span><span class="v">${money(debtTotal())}</span><span class="d">${money(S.debts.reduce((s, d) => s + d.balance * d.apr / 1200, 0))} interest a month</span><div class="mini" aria-hidden="true"><i style="width:${startDebt ? (1 - debtTotal() / startDebt) * 100 : 0}%;background:var(--good-fill)"></i></div></div>
     </div>
     <section class="panel" id="dragons-panel"><div class="panel-head"><h2>Dragons</h2><span class="muted small">Every debt is a dragon. Payments are attacks; interest is the fire it breathes.</span></div><div class="dragons">${dragons}</div></section>
     <section class="panel" id="treasury-panel"><div class="panel-head"><h2>Treasury</h2><span class="muted small">Your emergency fund builds the walls. Investments grow the orchard.</span><span class="right"><a href="#ledger" class="small">Edit accounts</a></span></div><div class="dragons">${accts}</div></section>
@@ -980,7 +999,8 @@ function renderAdvisor() {
   if (advInvest === null) advInvest = avgInvest;
   $('#view').innerHTML = `<div class="wrap" style="gap:16px">
     <section class="panel"><div class="panel-head"><h2>Your battle plan</h2><span class="muted small">The moves that matter most for your numbers, biggest payoff first.</span></div>
-      <div class="moves">${moves.map(m => `<div class="move"><div class="ic">${m.ic}</div><div><h3 style="font-family:var(--f-body);font-weight:700;letter-spacing:0">${esc(m.title)}</h3><p class="small" style="color:var(--ink2)">${esc(m.body)}</p></div>
+      <div class="moves">${moves.map(m => `<div class="move"><div class="ic">${m.ic}</div><div class="mv-body"><h3>${esc(m.title)}</h3>${(() => { const i = m.body.indexOf('. '); const first = i > 0 ? m.body.slice(0, i + 1) : m.body, rest = i > 0 ? m.body.slice(i + 2) : '';
+        return `<p class="small">${esc(first)}</p>${rest ? `<details><summary>Why?</summary><p class="small">${esc(rest)}</p></details>` : ''}`; })()}</div>
         <div class="impact" ${m.neutral ? 'style="color:var(--ink)"' : ''}>${m.impact ? money(m.impact) : ''}<small>${esc(m.unit)}</small></div></div>`).join('') || '<div class="empty">Add some transactions and accounts, and your advisor will have a plan for you.</div>'}</div></section>
     <section class="panel"><div class="panel-head"><h2>Dragon battle simulator</h2><span class="muted small">How fast you go debt-free if you add extra each month on top of minimums.</span></div>
       ${live.length ? `<div class="slider"><label for="extra">Extra per month</label><input id="extra" type="range" min="0" max="1500" step="25" value="${advExtra}"><output id="extraOut">${money(advExtra)}</output></div><div id="simOut"></div>`
@@ -1103,6 +1123,7 @@ function renderLedger() {
       ${S.debts.map(d => `<tr><td><input type="text" maxlength="80" id="dn-${d.id}" value="${esc(d.name)}" aria-label="Debt name"></td><td><select id="dk-${d.id}" aria-label="Debt type">${Object.entries(DEBT_KINDS).map(([k, n]) => `<option value="${k}" ${d.kind === k ? 'selected' : ''}>${n}</option>`).join('')}</select></td><td class="num"><input type="number" id="db-${d.id}" value="${d.balance}" step="any" style="width:100px" aria-label="Balance"></td><td class="num"><input type="number" id="da-${d.id}" value="${d.apr}" step="any" style="width:70px" aria-label="APR"></td><td class="num"><input type="number" id="dm-${d.id}" value="${d.min}" step="any" style="width:80px" aria-label="Minimum payment"></td><td class="num"><input type="number" id="dl-${d.id}" value="${d.limit || ''}" placeholder="—" step="any" style="width:90px" aria-label="Credit limit"></td><td><button class="linkbtn small" data-deldebt="${d.id}">Remove</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No debts. Lucky you.</td></tr>'}
       </tbody></table></div>
       <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="adddebt">Add debt</button><button class="btn primary sm" id="saveaccts">Save accounts and debts</button></div></section>
+    ${bankPanel()}
     ${installPanel()}
     ${securityPanel()}
     <section class="panel span2"><div class="panel-head"><h2>Backup and reset</h2><span class="muted small">Your kingdom lives only in this browser</span></div>
@@ -1120,6 +1141,123 @@ function saveAccounts() {
     d.kind = Object.hasOwn(DEBT_KINDS, val('dk-' + d.id)) ? val('dk-' + d.id) : 'loan'; d.limit = round2(clampNum(val('dl-' + d.id), 0, MAX_AMT));
   });
   aggCache.clear();
+}
+
+/* ---------- bank connection (Plaid, through this site's /api/bank) ---------- */
+const PLAID_SDK = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js';
+let bankBusy = false;
+async function bankApi(path, body) {
+  const r = await fetch('api/bank/' + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-coinhold': '1' }, body: JSON.stringify(body || {}) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'The bank service didn’t answer. Try again soon.');
+  return data;
+}
+function loadPlaid() {
+  if (window.Plaid) return Promise.resolve(window.Plaid);
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PLAID_SDK; sc.onload = () => window.Plaid ? res(window.Plaid) : rej(new Error('Plaid didn’t load.')); sc.onerror = () => rej(new Error('Couldn’t reach Plaid. Check your connection.')); document.head.appendChild(sc); });
+}
+// Plaid's categories -> Coinhold's. Plaid amounts are positive for money out.
+function mapPlaidCat(t) {
+  const out = t.amount > 0, d = t.detail || '', c = t.cat || '';
+  if (!out) {
+    if (c === 'TRANSFER_IN' || c === 'LOAN_PAYMENTS') return null; // moving your own money, not income
+    if (/WAGES|SALARY/.test(d)) return 'job';
+    if (/DIVIDENDS|INTEREST_EARNED|RETIREMENT/.test(d)) return 'passive';
+    const g = guessCat(t.name, 1); return INCOME.includes(g) ? g : 'otherinc';
+  }
+  if (guessCat(t.name, -1) === 'subs') return 'subs';
+  if (c === 'TRANSFER_OUT') return /SAVINGS|INVESTMENT/.test(d) || /sav|invest|brokerage|vanguard|fidelity|schwab|robinhood/i.test(t.name) ? 'save' : null;
+  const MAP = { LOAN_PAYMENTS: 'debt', RENT_AND_UTILITIES: 'home', HOME_IMPROVEMENT: 'home', ENTERTAINMENT: 'fun', TRAVEL: 'fun', GENERAL_MERCHANDISE: 'shopping',
+    TRANSPORTATION: 'transport', MEDICAL: 'health', PERSONAL_CARE: 'health', BANK_FEES: 'health', GOVERNMENT_AND_NON_PROFIT: 'health' };
+  if (c === 'FOOD_AND_DRINK') return /GROCER/.test(d) ? 'groceries' : 'dining';
+  if (c === 'GENERAL_SERVICES') return /INSURANCE/.test(d) ? 'transport' : guessCat(t.name, -1);
+  return MAP[c] || guessCat(t.name, -1);
+}
+function applyAccounts(link, accounts) {
+  for (const a of accounts) {
+    let local = link.map[a.id];
+    const bal = round2(clampNum(a.current, -MAX_AMT, MAX_AMT));
+    if (a.type === 'credit' || a.type === 'loan') {
+      let d = S.debts.find(x => x.id === local);
+      if (!d) { d = { id: uid(), name: cleanText(`${a.name}${a.mask ? ' ··' + a.mask : ''}`, 'Debt'), kind: a.type === 'credit' ? 'card' : 'loan', limit: 0, balance: 0, start: 0, apr: a.type === 'credit' ? 22 : 7, min: 25 }; S.debts.push(d); link.map[a.id] = d.id; }
+      d.balance = Math.max(0, bal); d.start = Math.max(d.start || 0, d.balance);
+      if (a.limit) d.limit = round2(clampNum(a.limit, 0, MAX_AMT));
+      if (d.kind === 'card') d.min = Math.max(25, Math.round(d.balance * .02));
+    } else if (a.type === 'investment' || (a.type === 'depository' && /savings|money market|cd/.test(a.subtype || ''))) {
+      let ac = S.accounts.find(x => x.id === local);
+      if (!ac) { ac = { id: uid(), name: cleanText(`${a.name}${a.mask ? ' ··' + a.mask : ''}`, 'Account'), kind: a.type === 'investment' ? 'invest' : 'emergency', balance: 0 }; S.accounts.push(ac); link.map[a.id] = ac.id; }
+      ac.balance = bal;
+    }
+  }
+}
+async function syncLink(link, quiet) {
+  const r = await bankApi('sync', { item: link.item, cursor: link.cursor || undefined });
+  let added = 0;
+  const byPid = new Map(S.txns.filter(t => t.pid).map(t => [t.pid, t]));
+  for (const t of [...r.added, ...r.modified]) {
+    if (t.pending || !DATE_RE.test(t.date)) continue;
+    const cat = mapPlaidCat(t); const old = byPid.get(t.id);
+    if (!cat) { if (old) S.txns = S.txns.filter(x => x !== old); continue; }
+    if (old) { old.amount = round2(-t.amount); old.desc = cleanText(t.name, 'Transaction'); old.date = t.date; continue; }
+    if (S.txns.length >= MAX_TXNS) break;
+    const nt = { id: uid(), pid: t.id.slice(0, 80), date: t.date, desc: cleanText(t.name, 'Transaction'), amount: round2(clampNum(-t.amount, -MAX_AMT, MAX_AMT)), cat };
+    S.txns.push(nt); byPid.set(t.id, nt); added++;
+  }
+  if (r.removed.length) { const gone = new Set(r.removed); S.txns = S.txns.filter(t => !t.pid || !gone.has(t.pid)); }
+  applyAccounts(link, r.accounts || []);
+  link.cursor = r.cursor; link.last = Date.now();
+  aggCache.clear();
+  return added;
+}
+async function syncAll(quiet) {
+  if (bankBusy || !S || !S.links.length) return;
+  bankBusy = true; if (current() === 'ledger') render();
+  let total = 0, errors = [];
+  for (const link of S.links) { try { total += await syncLink(link, quiet); link.error = ''; } catch (e) { link.error = e.message; errors.push(`${link.inst}: ${e.message}`); } }
+  bankBusy = false; commit();
+  if (errors.length) toast(esc(errors[0]));
+  else if (total || !quiet) toast(total ? `<b>${total}</b> new transactions synced from your bank.` : 'Your kingdom is up to date with your bank.');
+}
+async function connectBank(btn) {
+  if (S.sample) return confirmBox('Start your own kingdom first?', 'Connecting a bank replaces the example numbers with your real ones.', 'Start fresh and connect', () => { S = emptyState(); S.claimed.logger_first = todayStr(); save(); render(); connectBank(); });
+  try {
+    bankBusy = true; render();
+    const [{ link_token }, Plaid] = await Promise.all([bankApi('link-token', { device: S.device }), loadPlaid()]);
+    bankBusy = false; render();
+    const handler = Plaid.create({ token: link_token,
+      onSuccess: async (public_token, meta) => {
+        try {
+          bankBusy = true; render();
+          const { item } = await bankApi('exchange', { public_token });
+          const link = { id: uid(), item, inst: cleanText(meta && meta.institution && meta.institution.name, 'Your bank'), cursor: '', last: 0, map: {}, error: '' };
+          S.links.push(link); bankBusy = false;
+          const first = S.links.length === 1;
+          await syncAll(true);
+          gainXP(first ? 100 : 40, `for connecting ${link.inst}`, null); commit();
+        } catch (e) { bankBusy = false; render(); toast(esc(e.message)); }
+      },
+      onExit: () => { bankBusy = false; render(); } });
+    handler.open();
+  } catch (e) { bankBusy = false; render(); toast(esc(e.message)); }
+}
+function bankPanel() {
+  const links = S.links || [];
+  const when = ts => !ts ? 'not yet' : (Date.now() - ts < 60000 ? 'just now' : new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
+  return `<section class="panel span2 bankp" id="bank-panel"><div class="panel-head"><h2>Bank sync</h2><span class="muted small">Connect your bank and Coinhold fills in itself: transactions, balances, cards and loans.</span></div>
+    ${links.length ? `<div class="links">${links.map(l => `<div class="link-row"><span class="li">${ICON.bank}</span><div class="lt"><b>${esc(l.inst)}</b><span class="small ${l.error ? 'down' : 'muted'}">${l.error ? esc(l.error) : 'Last synced ' + when(l.last)}</span></div>
+      <button class="btn sm danger" data-unlink="${l.id}">Disconnect</button></div>`).join('')}</div>` : ''}
+    <div class="bank-actions">
+      <button class="btn ${links.length ? '' : 'primary big'}" id="bankconnect" ${bankBusy ? 'disabled' : ''}>${ICON.bank}<span>${links.length ? 'Add another bank' : 'Connect your bank'}</span></button>
+      ${links.length ? `<button class="btn primary" id="banksync" ${bankBusy ? 'disabled' : ''}>${ICON.sync}<span>${bankBusy ? 'Syncing…' : 'Sync now'}</span></button>` : ''}
+    </div>
+    <p class="note">Secured by Plaid, used by Venmo and thousands of apps. Coinhold never sees your bank password. Your bank link is encrypted twice: once on our server and once on your phone, and only works with both.</p></section>`;
+}
+function disconnectBank(id) {
+  const link = S.links.find(l => l.id === id); if (!link) return;
+  confirmBox(`Disconnect ${link.inst}?`, 'Coinhold stops syncing it. Transactions already imported stay in your ledger.', 'Disconnect', async () => {
+    try { await bankApi('remove', { item: link.item }); } catch {}
+    S.links = S.links.filter(l => l.id !== id); commit(); toast(`${esc(link.inst)} disconnected.`);
+  });
 }
 
 /* ---------- install ---------- */
@@ -1158,6 +1296,7 @@ function securityPanel() {
 const VIEWS = { kingdom: renderKingdom, realm: renderRealm, 'money-map': renderMap, quests: renderQuests, advisor: renderAdvisor, ledger: renderLedger };
 function current() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'kingdom'; }
 function render() {
+  document.querySelectorAll('[data-icon]:empty').forEach(el => { el.innerHTML = ICON[el.dataset.icon] || ''; });
   if (!S) return renderLock();
   document.querySelector('nav.tabs').hidden = false;
   $('#world').hidden = false; $('#rank').hidden = false;
@@ -1180,6 +1319,9 @@ document.addEventListener('click', e => {
   if (!S && t.id !== 'forgot' && t.id !== 'okbtn') return;
   if (t.id === 'checkin') return checkIn(t);
   if (t.id === 'locknow') return lockNow();
+  if (t.id === 'bankconnect') return connectBank(t);
+  if (t.id === 'banksync') return syncAll(false);
+  if (t.dataset.unlink) return disconnectBank(t.dataset.unlink);
   if ((t.id === 'installbtn' || t.id === 'installbtn2') && installPrompt) { const ev = installPrompt; installPrompt = null; ev.prompt(); ev.userChoice.finally(() => render()); return; }
   if (t.id === 'pinoff') return confirmBox('Turn off the PIN lock?', 'Your data will be stored unencrypted in this browser.', 'Turn off', () => removePin().then(() => { render(); toast('PIN lock is off.'); }));
   if (t.id === 'forgot') return confirmBox('Erase everything?', 'Without the PIN the data can\u2019t be opened. This deletes it and starts a new, empty kingdom.', 'Erase', () => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.fails'); } catch {} lockedBlob = null; S = emptyState(); save(); location.hash = '#kingdom'; render(); });
@@ -1235,7 +1377,9 @@ document.addEventListener('submit', async e => {
     const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Checking\u2026';
     const err = await tryUnlock($('#pin-in').value);
     if (err) { btn.disabled = false; btn.textContent = 'Unlock'; $('#unlockmsg').textContent = err; $('#pin-in').value = ''; $('#pin-in').focus(); return; }
-    bumpIdle(); render(); toast('Welcome back to your kingdom.'); return;
+    bumpIdle(); render(); toast('Welcome back to your kingdom.');
+    if (S.links.some(l => Date.now() - (l.last || 0) > 4 * 3600e3)) setTimeout(() => syncAll(true), 600);
+    return;
   }
   if (f.id === 'pinform') {
     const a = $('#pin-new').value, b = $('#pin-new2').value;
@@ -1267,6 +1411,7 @@ document.addEventListener('click', e => { if (e.target.classList && e.target.cla
 
 if (S) { recordHistory(); save(); }
 render();
+if (S && S.links && S.links.some(l => Date.now() - (l.last || 0) > 4 * 3600e3) && navigator.onLine !== false) setTimeout(() => syncAll(true), 800);
 
 /* ---------- installable app ---------- */
 // Offline support. Only on a real origin (not file:// or inside a sandboxed preview).
