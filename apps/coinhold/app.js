@@ -454,22 +454,65 @@ document.addEventListener('pointermove', e => { const t = e.target.closest && e.
 document.addEventListener('scroll', hideTip, true);
 
 /* ---------- header ---------- */
+const short = v => { const a = Math.abs(v); return (v < 0 ? '−$' : '$') + (a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? Math.round(a / 1000) + 'k' : a >= 1000 ? (a / 1000).toFixed(1) + 'k' : Math.round(a)); };
 function renderHeader() {
-  const L = levelInfo(S.xp);
-  const wk = weekIndex(todayStr());
-  const done = S.streak.last === wk;
+  const L = levelInfo(S.xp), av = avgAgg();
   $('#rank').innerHTML = `
-    <span class="lvl-badge" aria-hidden="true"><svg viewBox="0 0 46 52"><defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#d99a14"/></linearGradient></defs>
-      <path d="M23 2 L43 9 V24 C43 37 33 46 23 50 C13 46 3 37 3 24 V9 Z" fill="url(#lb)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="23" y="32" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="20" fill="#3a2a05">${L.lvl}</text></svg></span>
-    <div class="rankbox"><div class="rankline"><span><b>${L.title}</b> · Level ${L.lvl}</span><span class="muted">${L.max ? S.xp + ' XP' : `${L.into} / ${L.need} XP`}</span></div>
-      <div class="xpbar" role="progressbar" aria-label="Experience to next level" aria-valuemin="0" aria-valuemax="${L.need}" aria-valuenow="${L.into}"><i style="width:${L.max ? 100 : Math.min(100, L.into / L.need * 100)}%"></i></div></div>
-    <span class="chip" title="Weekly check-in streak">${ICON.flame}${S.streak.count} wk streak</span>
-    <span class="chip" title="Streak shields protect one missed week">${ICON.shield}${S.streak.shields}</span>
-    ${installPrompt && !isStandalone() ? '<button class="btn sm" id="installbtn2">Install app</button>' : ''}
-    <button class="btn ${done ? '' : 'gold'}" id="checkin" ${done ? 'disabled' : ''}>${done ? 'Checked in<span class="long"> this week</span>' : '<span class="long">Weekly </span>Check-in'}</button>`;
-  $('#banner').innerHTML = (S.sample ? `<div class="banner"><span><b>Example kingdom.</b> These are sample numbers so you can see how it plays. Start fresh to build yours.</span><span class="btns"><button class="btn sm primary" id="fresh">Start my own kingdom</button></span></div>` : '')
+    <div class="hud-l">
+      <span class="lvl-badge" aria-hidden="true"><svg viewBox="0 0 46 52"><path d="M23 2 L43 9 V24 C43 37 33 46 23 50 C13 46 3 37 3 24 V9 Z" fill="#F2BC45" stroke="#2B2140" stroke-width="3" stroke-linejoin="round"/><path d="M23 7 L38 12.5 V24 C38 33 31 40 23 43.5" fill="none" stroke="#FFE7A3" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><text x="23" y="31" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#2B2140">${L.lvl}</text></svg></span>
+      <div class="rankbox"><div class="rankline"><b>${L.title}</b><span>${L.max ? S.xp + ' XP' : `${L.into}/${L.need} XP`}</span></div>
+        <div class="xpbar" role="progressbar" aria-label="Experience to next level" aria-valuemin="0" aria-valuemax="${L.need}" aria-valuenow="${L.into}"><i style="width:${L.max ? 100 : Math.min(100, L.into / L.need * 100)}%"></i></div></div>
+    </div>
+    <div class="hud-r">
+      <span class="res-pill" title="Average income a month"><span class="ri gold">${ICON.coin}</span><b>${short(av.income)}</b><small>/mo</small></span>
+      <span class="res-pill hide-xs" title="Debt left"><span class="ri red">${ICON.sword}</span><b>${short(debtTotal())}</b></span>
+      <span class="res-pill" title="Weekly check-in streak · ${S.streak.shields} shield${S.streak.shields === 1 ? '' : 's'}"><span class="ri fire">${ICON.flame}</span><b>${S.streak.count}</b></span>
+      ${installPrompt && !isStandalone() ? '<button class="btn sm" id="installbtn2">Install</button>' : ''}
+    </div>`;
+  $('#banner').innerHTML = (S.sample ? `<div class="banner"><span><b>Example kingdom.</b> These are sample numbers so you can see how it plays.</span><span class="btns"><button class="btn sm primary" id="fresh">Start my own kingdom</button></span></div>` : '')
     + (!storageOK ? `<div class="banner" style="margin-top:8px"><span>This browser is blocking storage, so progress will reset when you close the page. Use Ledger → Backup to keep a copy.</span></div>` : '');
 }
+
+/* ---------- the world: full-width kingdom behind everything ---------- */
+const HORIZON = 290; // y of the horizon in the 800x420 castle art
+function renderWorld() {
+  const tier = wallTier(), stage = WALL_STAGES[tier], wm = wallMonths(), inv = acctTotal('invest');
+  const wk = weekIndex(todayStr()), done = S.streak.last === wk, ready = readyCount();
+  const live = S.debts.filter(d => d.balance > 0).sort((a, b) => b.apr - a.apr).slice(0, 4);
+  const spots = [[17, .46], [83, .56], [37, .2], [64, .26]];
+  let h = `<div class="art"><img class="backdrop day-art" src="${art('castle-' + stage + '-day')}" alt="Your castle with ${stage} walls" width="800" height="420">
+      <img class="backdrop night-art" src="${art('castle-' + stage + '-night')}" alt="" width="800" height="420"></div>`;
+  h += `<button class="pin" data-ix="400" data-iy="218" data-scrollto="treasury-panel" aria-label="Treasury: emergency fund covers ${wm.toFixed(1)} months">${ICON.wall}<span>Walls ${wm.toFixed(1)} mo</span></button>`;
+  h += `<a class="pin" data-ix="150" data-iy="228" href="#realm" aria-label="Open your realm">${ICON.coin}<span>Realm</span></a>`;
+  if (inv > 0) h += `<button class="pin" data-ix="682" data-iy="250" data-scrollto="treasury-panel" aria-label="Orchard ${money(inv)}">${ICON.seed}<span>${short(inv)}</span></button>`;
+  live.forEach((d, i) => {
+    const hp = Math.max(0, Math.min(1, d.balance / (d.start || d.balance)));
+    h += `<button class="sdragon" data-fy="${spots[i][1]}" style="left:${spots[i][0]}%;--d:${i * .5}s;--sz:${(.85 + Math.min(1, d.balance / 15000) * .3).toFixed(2)}" data-goto="dragon-${d.id}" data-dragon="${d.id}" aria-label="${esc(d.name)} dragon, ${money(d.balance)} at ${d.apr}%" data-tip="<b>${esc(esc(d.name))}</b><br>${money(d.balance)} at ${d.apr}%<br>Breathes ${money(d.balance * d.apr / 1200)} of interest a month">
+      <img src="${dragonImg(d)}" alt=""><span class="hpmini"><i style="width:${hp * 100}%"></i></span><span class="dname">${esc(d.name)}</span></button>`;
+  });
+  h += `<div class="world-actions">
+    ${ready ? `<a class="orb" href="#quests" aria-label="${ready} quest rewards to claim">${ICON.coin}<b>${ready}</b><span>Rewards</span></a>` : ''}
+    <button class="orb ${done ? 'done' : 'gold'}" id="checkin" ${done ? 'disabled' : ''} aria-label="${done ? 'Checked in this week' : 'Weekly check-in'}">${done ? ICON.ok : ICON.flame}<span>${done ? 'Done' : 'Check in'}</span></button>
+  </div>`;
+  $('#world').innerHTML = h;
+  layoutWorld();
+}
+// Scale the art to the world's height and keep the horizon lined up with the backdrop gradient.
+function layoutWorld() {
+  const w = $('#world'); if (!w) return;
+  const W = w.clientWidth, H = w.clientHeight; if (!W || !H) return;
+  const sc = Math.max(H * .84 / 420, Math.min(W / 800, H / 420));
+  const iw = 800 * sc, ih = 420 * sc, left = (W - iw) / 2, top = H - ih;
+  const artBox = w.querySelector('.art'); if (!artBox) return;
+  Object.assign(artBox.style, { left: left + 'px', top: top + 'px', width: iw + 'px', height: ih + 'px' });
+  artBox.classList.toggle('blend', iw < W);
+  w.style.setProperty('--hz', (top + HORIZON * sc) + 'px');
+  w.querySelectorAll('[data-ix]').forEach(el => { const x = left + el.dataset.ix * sc; el.style.left = x + 'px'; el.style.top = (top + el.dataset.iy * sc) + 'px'; el.hidden = x < 40 || x > W - 40; });
+  const hudH = ($('#rank') || {}).offsetHeight || 64, sky0 = hudH + 30, sky1 = top + HORIZON * sc - 40;
+  w.querySelectorAll('[data-fy]').forEach(el => { el.style.top = (sky0 + (sky1 - sky0) * el.dataset.fy) + 'px'; });
+}
+addEventListener('resize', () => layoutWorld(), { passive: true });
+addEventListener('scroll', () => { const h = $('#rank'); if (h) h.classList.toggle('solid', scrollY > 24); }, { passive: true });
 
 /* ---------- kingdom view ---------- */
 // Artwork from the Coinhold design kit (art/*.svg). The single-file build swaps these paths for inline copies.
@@ -478,20 +521,6 @@ const art = name => (ART_INLINE && ART_INLINE[name]) || 'art/' + name + '.svg';
 const dragonKind = d => d.apr >= 15 ? 'red' : d.apr >= 7 ? 'orange' : 'violet';
 const dragonImg = (d, pose) => art(`dragon-${dragonKind(d)}-${pose || (d.balance <= 0 ? 'defeated' : 'idle')}`);
 const WALL_STAGES = ['palisade', 'stone', 'gatehouse', 'moat'];
-function sceneHTML() {
-  const tier = wallTier(), inv = acctTotal('invest'), stage = WALL_STAGES[tier];
-  const live = S.debts.filter(d => d.balance > 0).sort((a, b) => b.apr - a.apr).slice(0, 4);
-  const spots = [[15, 31], [86, 45], [31, 13], [70, 12]];
-  let h = `<img class="backdrop day-art" src="${art('castle-' + stage + '-day')}" alt="Your castle with ${stage} walls" width="800" height="420">
-    <img class="backdrop night-art" src="${art('castle-' + stage + '-night')}" alt="" width="800" height="420"><div class="layer">`;
-  live.forEach((d, i) => {
-    const w = 15 + Math.min(1, d.balance / 15000) * 6, hp = Math.max(0, Math.min(1, d.balance / (d.start || d.balance)));
-    h += `<div class="sdragon" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--w:${w}%;--d:${i * .5}s" data-goto="dragon-${d.id}" data-dragon="${d.id}" data-tip="<b>${esc(esc(d.name))}</b><br>${money(d.balance)} at ${d.apr}%<br>Breathes ${money(d.balance * d.apr / 1200)} of interest a month">
-      <img src="${dragonImg(d)}" alt="${esc(d.name)} dragon"><div class="hpmini"><i style="width:${hp * 100}%"></i></div></div>`;
-  });
-  if (inv > 0) h += `<span class="orchard-label" style="left:86.5%;bottom:auto;top:56%">Orchard ${money(inv)}</span>`;
-  return h + '</div>';
-}
 function renderKingdom() {
   const cm = curMonth(), a = monthAgg(cm), pm = monthAgg(addMonths(cm, -1));
   const nw = netWorth();
@@ -538,15 +567,19 @@ function renderKingdom() {
   $('#view').innerHTML = `<div class="wrap" style="gap:16px">
     ${welcome}
     ${headline}
-    <div class="scene">${sceneHTML()}<div class="ribbon">${levelInfo(S.xp).title} of Coinhold</div><div class="cap"><span>Walls: tier ${tier} (${wm.toFixed(1)} mo)</span>${ready ? `<span><a href="#quests">${ready} quest reward${ready > 1 ? 's' : ''} to claim</a></span>` : ''}</div></div>
+    <div class="actions-row">
+      <button class="btn primary big" data-scrollto="dragons-panel">${ICON.sword}<span>Fight a dragon</span></button>
+      <a class="btn big" href="#ledger">${ICON.chart}<span>Log money</span></a>
+      ${ready ? `<a class="btn gold big" href="#quests">${ICON.coin}<span>Claim ${ready} reward${ready > 1 ? 's' : ''}</span></a>` : `<a class="btn big" href="#quests">${ICON.flame}<span>Quests</span></a>`}
+    </div>
     <div class="stats">
       <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.coin}</span><span class="label">Kingdom value</span><span class="v">${money(nw)}</span><span class="d">${prevH ? `<span class="${nwDelta >= 0 ? 'up' : 'down'}">${nwDelta >= 0 ? '▲' : '▼'} ${money(Math.abs(nwDelta))}</span> since ${monthName(prevH.month)}` : 'Net worth: savings minus debts'}</span>${spark}</div>
       <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.chart}</span><span class="label">Left this month</span><span class="v ${a.flow < 0 ? 'down' : ''}">${money(a.flow)}</span><span class="d">${money(a.income)} in, ${money(a.spend + a.debt + a.save)} out</span></div>
       <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.seed}</span><span class="label">Saved this month</span><span class="v">${pct(a.rate)}</span><span class="d">of income this month · goal 20%</span><div class="mini" aria-hidden="true"><i style="width:${Math.min(100, a.rate / .3 * 100)}%;background:${a.rate >= .2 ? 'var(--good-fill)' : 'var(--s1)'}"></i><b style="left:${.2 / .3 * 100}%"></b></div></div>
       <div class="stat"><span class="ico" style="background:var(--royal-soft);color:var(--royal)">${ICON.sword}</span><span class="label">Debt left</span><span class="v">${money(debtTotal())}</span><span class="d">${money(S.debts.reduce((s, d) => s + d.balance * d.apr / 1200, 0))} interest a month</span><div class="mini" aria-hidden="true"><i style="width:${startDebt ? (1 - debtTotal() / startDebt) * 100 : 0}%;background:var(--good-fill)"></i></div></div>
     </div>
-    <section class="panel"><div class="panel-head"><h2>Dragons</h2><span class="muted small">Every debt is a dragon. Payments are attacks; interest is the fire it breathes.</span></div><div class="dragons">${dragons}</div></section>
-    <section class="panel"><div class="panel-head"><h2>Treasury</h2><span class="muted small">Your emergency fund builds the walls. Investments grow the orchard.</span><span class="right"><a href="#ledger" class="small">Edit accounts</a></span></div><div class="dragons">${accts}</div></section>
+    <section class="panel" id="dragons-panel"><div class="panel-head"><h2>Dragons</h2><span class="muted small">Every debt is a dragon. Payments are attacks; interest is the fire it breathes.</span></div><div class="dragons">${dragons}</div></section>
+    <section class="panel" id="treasury-panel"><div class="panel-head"><h2>Treasury</h2><span class="muted small">Your emergency fund builds the walls. Investments grow the orchard.</span><span class="right"><a href="#ledger" class="small">Edit accounts</a></span></div><div class="dragons">${accts}</div></section>
   </div>`;
 }
 
@@ -1103,7 +1136,7 @@ function installPanel() {
 
 /* ---------- lock screen ---------- */
 function renderLock() {
-  $('#rank').innerHTML = ''; $('#banner').innerHTML = '';
+  $('#rank').innerHTML = ''; $('#banner').innerHTML = ''; $('#world').innerHTML = ''; $('#world').hidden = true; $('#rank').hidden = true; document.body.dataset.view = 'lock';
   document.querySelector('nav.tabs').hidden = true;
   $('#view').innerHTML = `<section class="panel lock"><svg class="crest" viewBox="0 0 40 40" aria-hidden="true" style="width:64px;height:64px"><path d="M20 2 L36 8 V20 C36 30 28 36 20 38 C12 36 4 30 4 20 V8 Z" fill="var(--royal)"/><rect x="13" y="18" width="14" height="11" rx="2" fill="var(--gold-fill)"/><path d="M15.5 18v-3a4.5 4.5 0 0 1 9 0v3" stroke="var(--gold-fill)" stroke-width="2.4" fill="none"/></svg>
     <h2>Your kingdom is locked</h2><p class="muted">Enter your PIN to open the gates.</p>
@@ -1127,11 +1160,14 @@ function current() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'ki
 function render() {
   if (!S) return renderLock();
   document.querySelector('nav.tabs').hidden = false;
+  $('#world').hidden = false; $('#rank').hidden = false;
+  document.body.dataset.view = current();
   aggCache.clear();
   renderHeader();
+  renderWorld();
   const v = current();
   document.querySelectorAll('nav.tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  const rc = readyCount(); $('#questtab').textContent = rc ? `Quests (${rc})` : 'Quests';
+  const rc = readyCount(); $('#questtab').innerHTML = 'Quests' + (rc ? `<b class="count" aria-label="${rc} ready">${rc}</b>` : '');
   VIEWS[v]();
 }
 addEventListener('hashchange', () => { render(); scrollTo({ top: 0 }); });
@@ -1149,6 +1185,7 @@ document.addEventListener('click', e => {
   if (t.id === 'forgot') return confirmBox('Erase everything?', 'Without the PIN the data can\u2019t be opened. This deletes it and starts a new, empty kingdom.', 'Erase', () => { try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '.fails'); } catch {} lockedBlob = null; S = emptyState(); save(); location.hash = '#kingdom'; render(); });
   if (t.id === 'fresh' || t.id === 'wipe') return confirmBox('Start your own kingdom?', 'This erases everything in Coinhold on this browser, including the example data, and gives you an empty kingdom.', 'Erase and start', () => { S = emptyState(); S.claimed.logger_first = todayStr(); save(); location.hash = '#kingdom'; render(); toast('Your kingdom is founded. Head to the Ledger to add your money.'); });
   if (t.id === 'loadsample') return confirmBox('Load the example kingdom?', 'This replaces your current data with sample numbers.', 'Load example', () => { S = sampleState(); save(); render(); });
+  if (t.dataset.scrollto) { if (current() !== 'kingdom') location.hash = '#kingdom'; setTimeout(() => { const el = document.getElementById(t.dataset.scrollto); if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); }, 30); return; }
   if (t.dataset.goto) { location.hash = '#kingdom'; const el = document.getElementById(t.dataset.goto); if (el) { el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); el.animate && el.animate([{ boxShadow: '0 0 0 3px var(--gold-fill)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1400 }); } return; }
   if (t.dataset.min) { const d = S.debts.find(x => x.id === t.dataset.min); if (d) attack(d.id, Math.min(d.min, d.balance + d.balance * d.apr / 1200), 'min', t); return; }
   if (t.dataset.attack) { const f = document.querySelector(`[data-attackform="${t.dataset.attack}"]`); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); return; }

@@ -22,26 +22,24 @@
 <script src="app.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <svg class="crest" viewBox="104 60 304 396" aria-hidden="true"><defs><linearGradient id="crestg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".55" stop-color="#f2b632"/><stop offset="1" stop-color="#c48a10"/></linearGradient></defs><path d="M256 70 L398 122 V250 C398 350 330 414 256 446 C182 414 114 350 114 250 V122 Z" fill="url(#crestg)" stroke="#fff3c4" stroke-opacity=".7" stroke-width="10"/><path fill="#2b2873" d="M176 330 V232 h22 v-22 h18 v22 h20 v-40 h-12 v-22 h18 v14 h16 v-14 h16 v14 h16 v-14 h18 v22 h-12 v40 h20 v-22 h18 v22 h22 v98 Z"/><path d="M240 330 v-34 a16 16 0 0 1 32 0 v34Z" fill="#f2b632"/><path d="M256 186 V110" stroke="#2b2873" stroke-width="8"/><path d="M259 110 h32 l-9 9 l9 9 h-32Z" fill="#2b2873"/></svg>
-      <h1>Coinhold</h1>
-    </div>
-    <div class="rank" id="rank"></div>
-  </header>
-  <nav class="tabs" aria-label="Views">
+<header class="hud" id="rank" aria-label="Your rank and resources"></header>
+<section class="world" id="world" aria-label="Your kingdom"></section>
+<main class="sheet" id="sheet">
+  <span class="grab" aria-hidden="true"></span>
+  <div class="wrap">
+    <div id="banner"></div>
+    <div id="view"></div>
+    <footer>Coinhold keeps your numbers in this browser only. Advice here is educational, not professional financial advice.</footer>
+  </div>
+</main>
+  <nav class="tabs dock" aria-label="Views">
     <a href="#kingdom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V9l3 2V6l3 2V4l3 3 3-3v4l3-2v5l3-2v12Z"/><path d="M10 21v-5h4v5"/></svg>Kingdom</a>
     <a href="#realm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5Z"/><path d="M5 22h14"/></svg>Realm</a>
-    <a href="#money-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg>Money map</a>
+    <a href="#money-map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg>Money</a>
     <a href="#quests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 4h8v6a4 4 0 0 1-8 0Z"/><path d="M8 6H4a4 4 0 0 0 4 5M16 6h4a4 4 0 0 1-4 5M12 14v4M8 21h8"/></svg><span id="questtab">Quests</span></a>
     <a href="#advisor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3Z"/></svg>Advisor</a>
     <a href="#ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5Z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Ledger</a>
   </nav>
-  <div id="banner"></div>
-  <main id="view"></main>
-  <footer>Coinhold keeps your numbers in this browser only. Advice here is educational, not professional financial advice.</footer>
-</div>
 <div id="tip" hidden></div>
 <div class="toast-zone" id="toasts" aria-live="polite"></div>
 <div id="modal"></div>

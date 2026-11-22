@@ -55,11 +55,11 @@ const check = (ok, name, detail = '') => { if (ok) { passed++; console.log('  ok
   console.log('Game loop');
   await go(p, 'kingdom');
   const debtBefore = await p.locator('.stat .v').nth(3).innerText();
-  const xpBefore = await p.locator('#rank .rankline span').nth(1).innerText();
+  const xpBefore = await p.locator('#rank .rankline span').first().innerText();
   await p.click('[data-attack] >> nth=0'); await p.fill('[data-attackform] input >> nth=0', '300'); await p.click('[data-attackform] button >> nth=0');
   await p.waitForTimeout(900);
   check(await p.locator('.stat .v').nth(3).innerText() !== debtBefore, 'extra attack lowers total debt', debtBefore);
-  check(await p.locator('#rank .rankline span').nth(1).innerText() !== xpBefore, 'extra attack earns XP');
+  check(await p.locator('#rank .rankline span').first().innerText() !== xpBefore, 'extra attack earns XP');
   await p.click('[data-dep] >> nth=0'); await p.fill('[data-depform] input >> nth=0', '100'); await p.click('[data-depform] button >> nth=0');
   await p.waitForTimeout(300);
   check((await p.locator('.dragon').filter({ hasText: 'Emergency fund' }).innerText()).includes('$2,700'), 'deposit raises the emergency fund');
